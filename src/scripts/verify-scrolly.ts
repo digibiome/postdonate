@@ -5,21 +5,31 @@ gsap.registerPlugin(ScrollTrigger);
 
 const INTRO_SEQUENCE_EXTRA = 2;
 const TAGGED_SEQUENCE_EXTRA = 1;
+const VOID_SEQUENCE_EXTRA = 1;
+const SCANNER_SEQUENCE_EXTRA = 0.8;
 const TIMELINE_UNITS =
-  12 + INTRO_SEQUENCE_EXTRA + TAGGED_SEQUENCE_EXTRA;
+  12 +
+  INTRO_SEQUENCE_EXTRA +
+  TAGGED_SEQUENCE_EXTRA +
+  VOID_SEQUENCE_EXTRA +
+  SCANNER_SEQUENCE_EXTRA;
 const framePosition = (index: number) => {
   if (index === 0) return 0;
 
   return (
     index +
     INTRO_SEQUENCE_EXTRA +
-    (index >= 2 ? TAGGED_SEQUENCE_EXTRA : 0)
+    (index >= 2 ? TAGGED_SEQUENCE_EXTRA : 0) +
+    (index >= 3 ? VOID_SEQUENCE_EXTRA : 0) +
+    (index >= 4 ? SCANNER_SEQUENCE_EXTRA : 0)
   );
 };
 const afterIntro = (position: number) =>
   position +
   INTRO_SEQUENCE_EXTRA +
-  (position >= 2 ? TAGGED_SEQUENCE_EXTRA : 0);
+  (position >= 2 ? TAGGED_SEQUENCE_EXTRA : 0) +
+  (position >= 3 ? VOID_SEQUENCE_EXTRA : 0) +
+  (position >= 4 ? SCANNER_SEQUENCE_EXTRA : 0);
 
 interface BlobFrame {
   label: `frame-${string}`;
@@ -99,6 +109,14 @@ const initializeScrolly = (root: HTMLElement) => {
   const trackingIdReveal = root.querySelector<HTMLElement>(
     "[data-tracking-id-reveal]",
   );
+  const receiptQr = root.querySelector<HTMLElement>("[data-receipt-qr]");
+  const scannerQrTarget = root.querySelector<HTMLElement>(
+    "[data-scanner-qr-target]",
+  );
+  const scannerQr = root.querySelector<HTMLElement>("[data-scanner-qr]");
+  const scannerBrackets = root.querySelector<HTMLElement>(
+    "[data-scanner-brackets]",
+  );
 
   if (
     !motion ||
@@ -106,7 +124,11 @@ const initializeScrolly = (root: HTMLElement) => {
     !blob ||
     !receipt ||
     !receiptExtension ||
-    !trackingIdReveal
+    !trackingIdReveal ||
+    !receiptQr ||
+    !scannerQrTarget ||
+    !scannerQr ||
+    !scannerBrackets
   )
     return;
 
@@ -149,6 +171,7 @@ const initializeScrolly = (root: HTMLElement) => {
           paddingBottom: 0,
           autoAlpha: 0,
         });
+        gsap.set(scannerBrackets, { autoAlpha: 0 });
         gsap.set("[data-final-lockup]", { autoAlpha: 1, y: 0 });
         gsap.set("[data-footer-nav]", { y: 0 });
         gsap.set("[data-tracking-line]", { scaleY: 0, transformOrigin: "top" });
@@ -206,6 +229,10 @@ const initializeScrolly = (root: HTMLElement) => {
             anticipatePin: 1,
           },
         });
+        const roundedCopyEnter = 0.96;
+        const scannerQrEnter = afterIntro(3.1);
+        const scannerQrMoveDuration = 0.9;
+        const scannerQrSettle = scannerQrEnter + scannerQrMoveDuration;
 
         storyFrames.forEach((frame, index) => {
           const position = framePosition(index);
@@ -247,13 +274,13 @@ const initializeScrolly = (root: HTMLElement) => {
             },
             0,
           )
-          .addLabel("rounded-copy-enter", 0.96)
+          .addLabel("rounded-copy-enter", roundedCopyEnter)
           .to(
             "[data-cover-imagine] > [data-story-line]",
-            { autoAlpha: 0, duration: 0.72 },
-            0.96,
+            { autoAlpha: 0, duration: 0.46, ease: "power2.out" },
+            roundedCopyEnter,
           )
-          .set("[data-rounded-copy]", { autoAlpha: 1 }, 0.96)
+          .set("[data-rounded-copy]", { autoAlpha: 1 }, roundedCopyEnter)
           .to(
             receipt,
             {
@@ -297,8 +324,28 @@ const initializeScrolly = (root: HTMLElement) => {
             },
             afterIntro(2),
           )
-          .to("[data-brand-header]", { autoAlpha: 1 }, afterIntro(2.24))
-          .set("[data-void-copy]", { autoAlpha: 1, x: 0 }, afterIntro(2.28))
+          .fromTo(
+            "[data-brand-header]",
+            { autoAlpha: 0, y: 22 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.46,
+              ease: "power2.out",
+            },
+            afterIntro(2.24),
+          )
+          .fromTo(
+            "[data-void-copy]",
+            { autoAlpha: 0, x: -32 },
+            {
+              autoAlpha: 1,
+              x: 0,
+              duration: 0.46,
+              ease: "power2.out",
+            },
+            afterIntro(2.28),
+          )
           .to(
             trackingIdReveal,
             {
@@ -320,8 +367,64 @@ const initializeScrolly = (root: HTMLElement) => {
             { autoAlpha: 0, duration: 0.2 },
             afterIntro(2.5),
           )
-          .to([receipt, "[data-void-copy]"], { autoAlpha: 0 }, afterIntro(3.1))
-          .to("[data-scanner]", { autoAlpha: 1 }, afterIntro(3.26))
+          .to([receipt, "[data-void-copy]"], { autoAlpha: 0 }, scannerQrEnter)
+          .set("[data-scanner]", { autoAlpha: 1 }, scannerQrEnter)
+          .set(receiptQr, { opacity: 0 }, scannerQrEnter)
+          .fromTo(
+            scannerQr,
+            {
+              x: () =>
+                receiptQr.getBoundingClientRect().left -
+                scannerQrTarget.getBoundingClientRect().left,
+              y: () =>
+                receiptQr.getBoundingClientRect().top -
+                scannerQrTarget.getBoundingClientRect().top,
+              scaleX: () =>
+                receiptQr.getBoundingClientRect().width /
+                scannerQrTarget.getBoundingClientRect().width,
+              scaleY: () =>
+                receiptQr.getBoundingClientRect().height /
+                scannerQrTarget.getBoundingClientRect().height,
+              transformOrigin: "top left",
+              filter: "grayscale(1)",
+            },
+            {
+              x: 0,
+              y: 0,
+              scaleX: 1,
+              scaleY: 1,
+              filter: "grayscale(0)",
+              duration: scannerQrMoveDuration,
+              ease: "power2.inOut",
+            },
+            scannerQrEnter,
+          )
+          .set(scannerBrackets, { autoAlpha: 1 }, scannerQrSettle)
+          .to(
+            '[data-scanner-edge="top-left"]',
+            { x: 12, y: 12, duration: 0.32, ease: "power2.inOut" },
+            scannerQrSettle,
+          )
+          .to(
+            '[data-scanner-edge="bottom-left"]',
+            { x: 12, y: -12, duration: 0.32, ease: "power2.inOut" },
+            scannerQrSettle,
+          )
+          .to(
+            '[data-scanner-edge="top-right"]',
+            { x: -12, y: 12, duration: 0.32, ease: "power2.inOut" },
+            scannerQrSettle,
+          )
+          .to(
+            '[data-scanner-edge="bottom-right"]',
+            { x: -12, y: -12, duration: 0.32, ease: "power2.inOut" },
+            scannerQrSettle,
+          )
+          .to(
+            "[data-scanner-edge]",
+            { x: 0, y: 0, duration: 0.44, ease: "power2.inOut" },
+            scannerQrSettle + 0.32,
+          )
           .to("[data-scanner]", { autoAlpha: 0, scale: 0.94 }, afterIntro(4.08))
           .to("[data-tracker]", { autoAlpha: 1 }, afterIntro(4.26))
           .set('[data-tracker-copy="6"]', { autoAlpha: 1 }, afterIntro(4.28))
@@ -464,10 +567,10 @@ const initializeScrolly = (root: HTMLElement) => {
           );
 
         const revealLineCues: Array<[string, number]> = [
-          ["[data-rounded-copy]", 0.96],
+          ["[data-rounded-copy]", roundedCopyEnter],
           ["[data-rounded-question]", 1.84],
-          ["[data-void-copy]", afterIntro(2.28)],
-          ["[data-scanner]", afterIntro(3.26)],
+          ['[data-scanner-copy="scan"]', afterIntro(3.26)],
+          ['[data-scanner-copy="arrive"]', scannerQrSettle],
           ['[data-tracker-copy="6"]', afterIntro(4.28)],
           ['[data-tracker-copy="7"]', afterIntro(5.26)],
           ['[data-tracker-copy="8"]', afterIntro(6.26)],
@@ -493,10 +596,8 @@ const initializeScrolly = (root: HTMLElement) => {
         });
 
         const taggedBrandEnter = afterIntro(0.88);
-        const taggedBrandMove = afterIntro(1.73);
-        const taggedBrandMoveDuration = 0.62;
-        const taggedCopyEnter =
-          taggedBrandMove + taggedBrandMoveDuration + 0.06;
+        const taggedBrandSettle = afterIntro(1.98);
+        const taggedCopyEnter = taggedBrandSettle + 0.06;
         const taggedCopyExit = afterIntro(2.12);
         const roundedCopyExit = afterIntro(1.03);
         const taggedBrandLine =
@@ -539,20 +640,11 @@ const initializeScrolly = (root: HTMLElement) => {
             },
             {
               autoAlpha: 1,
-              y: taggedBrandCenteredY,
-              duration: taggedBrandMove - taggedBrandEnter,
+              y: 0,
+              duration: taggedBrandSettle - taggedBrandEnter,
               ease: "power2.inOut",
             },
             taggedBrandEnter,
-          )
-          .to(
-            taggedBrandLine,
-            {
-              y: 0,
-              duration: taggedBrandMoveDuration,
-              ease: "power2.inOut",
-            },
-            taggedBrandMove,
           )
           .fromTo(
             taggedSupportingLines,
