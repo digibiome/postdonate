@@ -1,0 +1,72 @@
+---
+interface Props {
+	tagged?: boolean;
+}
+
+const { tagged = false } = Astro.props;
+---
+
+<article class:list={["donation-receipt", { "donation-receipt--tagged": tagged }]}>
+	<div class="receipt-edge receipt-edge--top" aria-hidden="true"></div>
+	<div class="receipt-body">
+		<header class="receipt-row receipt-store">
+			<strong>McGyver</strong>
+			<span>Mutiara Damansara</span>
+		</header>
+		<div class="receipt-row receipt-order">
+			<span>Order</span>
+			<span>No: 54</span>
+		</div>
+		<div class="receipt-items">
+			<div class="receipt-row">
+				<strong>McBurger Set</strong>
+				<span>16.90</span>
+			</div>
+			<div class="receipt-row">
+				<strong>McWhurries</strong>
+				<span>4.60</span>
+			</div>
+		</div>
+		<div class="receipt-totals">
+			<div class="receipt-total-row">
+				<span>SST (8%)</span>
+				<span>1.72</span>
+			</div>
+			<div class="receipt-total-row receipt-donation" data-receipt-donation>
+				<span class="receipt-donation-label">
+					<span
+						class="receipt-donation-pulse"
+						data-donation-pulse
+						aria-hidden="true"
+					></span>
+					Donation
+				</span>
+				<strong>0.08</strong>
+			</div>
+			<div class="receipt-total-row">
+				<span>Total</span>
+				<strong>23.30</strong>
+			</div>
+		</div>
+	</div>
+
+	{
+		tagged && (
+			<div class="receipt-tracker" data-receipt-extension>
+				<p>DonAid Donation Tracker</p>
+				<img
+					src="/assets/verify/donation-qr.svg"
+					alt="DonAid donation tracker QR code"
+				/>
+				<div class="receipt-tracking-id" data-tracking-id-reveal>
+					<code>
+						KUL-TLF-BOOKS-MCG-MUT-1-
+						<br />
+						MYR-0.08-20251023-13:08:14.322-V0
+					</code>
+				</div>
+			</div>
+		)
+	}
+	<div class="receipt-edge receipt-edge--bottom" aria-hidden="true"></div>
+</article>

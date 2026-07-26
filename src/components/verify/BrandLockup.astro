@@ -1,0 +1,14 @@
+---
+interface Props {
+	class?: string;
+	size?: "header" | "cover" | "footer";
+}
+
+const { class: className, size = "header" } = Astro.props;
+---
+
+<span class:list={["verify-lockup", `verify-lockup--${size}`, className]}>
+	<span>DonAid</span>
+	<img src="/assets/verify/logo-mark.svg" alt="" aria-hidden="true" />
+	<span>Verify</span>
+</span>

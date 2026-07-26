@@ -6,19 +6,23 @@ Cloudflare Workers.
 ## Development
 
 ```sh
-npm install
-npm run dev
+pnpm install --frozen-lockfile
+pnpm exec astro dev --background
+pnpm exec astro dev status
+pnpm exec astro dev logs
+pnpm exec astro dev stop
 ```
 
 ## Validation
 
 ```sh
-npm run check
-npm run deploy:dry-run
+pnpm run check
+pnpm run build
+pnpm run deploy:dry-run
 ```
 
 ## Deployment
 
 ```sh
-npm run deploy
+pnpm run deploy
 ```

@@ -1,0 +1,242 @@
+---
+import BrandLockup from "./verify/BrandLockup.astro";
+import DonationReceipt from "./verify/DonationReceipt.astro";
+import NotificationCard from "./verify/NotificationCard.astro";
+import TrackingSteps from "./verify/TrackingSteps.astro";
+
+const contactEmail = "donaid@firas.works";
+const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid Verify pre-launch demonstration")}`;
+---
+
+<section class="verify-scrolly" data-verify-scrolly>
+	<ol class="sr-only">
+		<li>DonAid Verify is a global audit trail for low denomination donations to charity.</li>
+		<li>You have rounded up your order for a charity donation.</li>
+		<li>DonAid Verify tags every donation to be trackable.</li>
+		<li>The donation is no longer lost in the void.</li>
+		<li>Scan the QR code to see the money arrive.</li>
+		<li>Track the donation like a parcel.</li>
+		<li>The donation is counted and confirmed by the campaign partner.</li>
+		<li>The campaign partner hands the money to an independent trustee.</li>
+		<li>The trustee audits the numbers.</li>
+		<li>The donation reaches the charity.</li>
+		<li>You can also be notified of the progress.</li>
+		<li>
+			<a href={contactHref}>Contact DonAid Verify at {contactEmail}</a>
+		</li>
+	</ol>
+
+	<div class="verify-motion" data-verify-motion>
+		<div class="verify-stage" data-verify-stage>
+			<img
+				class="verify-blob"
+				data-blob
+				src="/assets/verify/blob.svg"
+				alt=""
+				aria-hidden="true"
+			/>
+
+			<div class="story-layer story-cover" data-cover aria-hidden="true">
+				<h1 data-cover-headline data-animate-lines>
+					<BrandLockup size="cover" />
+					<span> is a global audit trail for</span>
+					<br />
+					<span>for low denomination donations to charity</span>
+				</h1>
+				<p class="story-imagine" data-cover-imagine data-animate-lines>
+					Imagine this:
+				</p>
+			</div>
+
+			<div
+				class="story-object story-receipt story-receipt--shared"
+				data-story-receipt
+				aria-hidden="true"
+			>
+				<DonationReceipt tagged />
+			</div>
+
+			<div class="story-layer story-rounded" data-rounded aria-hidden="true">
+				<p
+					class="story-copy story-copy--rounded"
+					data-rounded-copy
+					data-animate-lines
+				>
+					You’ve just rounded
+					<br />
+					up your order for a
+					<br />
+					<span class="text-verify-blue">charity donation</span>
+				</p>
+				<p class="story-question" data-rounded-question data-animate-lines>
+					What’s after that?
+				</p>
+			</div>
+
+			<div class="story-brand" data-brand-header aria-hidden="true">
+				<BrandLockup />
+			</div>
+
+			<div class="story-layer story-tagged-copy" data-tagged-copy aria-hidden="true">
+				<p data-animate-lines>
+					<BrandLockup />
+					<br />
+					tags every donation
+					<br />
+					to be trackable
+				</p>
+			</div>
+
+			<p
+				class="story-copy story-copy--void"
+				data-void-copy
+				data-animate-lines
+				aria-hidden="true"
+			>
+				Now the donation is
+				<br />
+				not lost in the void
+			</p>
+
+			<div class="story-layer story-scanner" data-scanner aria-hidden="true">
+				<p class="story-copy story-copy--scan" data-animate-lines>
+					Scan
+					<br />
+					the QR code
+				</p>
+				<div class="scanner-visual">
+					<img
+						class="scanner-qr"
+						src="/assets/verify/donation-qr.svg"
+						alt="DonAid donation tracker QR code"
+					/>
+					<img
+						class="scanner-brackets"
+						src="/assets/verify/scanner-brackets.svg"
+						alt=""
+						aria-hidden="true"
+					/>
+				</div>
+				<p class="story-copy story-copy--arrive" data-animate-lines>
+					See
+					<br />
+					the money
+					<br />
+					arrive
+				</p>
+			</div>
+
+			<div class="story-object story-tracker" data-tracker aria-hidden="true">
+				<TrackingSteps />
+			</div>
+
+			<div class="story-tracker-copies" aria-hidden="true">
+				<p class="story-copy tracker-copy" data-tracker-copy="6" data-animate-lines>
+					Track the donation
+					<br />
+					like a parcel
+				</p>
+				<p class="story-copy tracker-copy" data-tracker-copy="7" data-animate-lines>
+					Donation is counted
+					<br />
+					and confirmed by
+					<br />
+					the campaign
+					<br />
+					partner
+				</p>
+				<p class="story-copy tracker-copy" data-tracker-copy="8" data-animate-lines>
+					The campaign
+					<br />
+					partner hands the
+					<br />
+					money to an
+					<br />
+					independent trustee
+				</p>
+				<p class="story-copy tracker-copy" data-tracker-copy="9" data-animate-lines>
+					Trustee audits the
+					<br />
+					numbers
+				</p>
+				<p
+					class="story-copy tracker-copy"
+					data-tracker-copy="10"
+					data-animate-lines
+				>
+					Donation has now
+					<br />
+					reached the charity
+				</p>
+			</div>
+
+			<div class="story-layer story-notified" data-notified aria-hidden="true">
+				<p class="story-copy story-copy--notified" data-animate-lines>
+					You can also be
+					<br />
+					notified of the
+					<br />
+					progress
+				</p>
+				<NotificationCard />
+			</div>
+
+			<div class="story-layer story-contact" data-contact>
+				<p
+					class="story-contact-copy"
+					data-contact-copy
+					data-animate-lines
+					aria-hidden="true"
+				>
+					<BrandLockup />
+					<span> pilot service</span>
+					<br />
+					launches in Malaysia in 2026. For a pre-launch
+					<br />
+					demonstration, please get in touch
+				</p>
+
+				<nav class="story-footer-nav" data-footer-nav aria-label="DonAid Verify footer">
+					<span>Legal</span>
+					<span>Benefits</span>
+					<a href={contactHref}>Contact us</a>
+				</nav>
+
+				<div class="story-final-lockup" data-final-lockup aria-hidden="true">
+					<BrandLockup size="footer" />
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="verify-static">
+		<section>
+			<BrandLockup />
+			<h2>Every donation is tagged and trackable</h2>
+			<DonationReceipt tagged />
+		</section>
+		<section>
+			<h2>Track the donation like a parcel</h2>
+			<div class="tracking-static-complete">
+				<TrackingSteps />
+			</div>
+			<p>
+				The campaign partner confirms the donation, an independent trustee audits
+				the numbers, and the money is released to the charity.
+			</p>
+		</section>
+		<section>
+			<h2>You can also be notified of the progress</h2>
+			<NotificationCard />
+		</section>
+		<section>
+			<BrandLockup />
+			<h2>DonAid Verify pilot service launches in Malaysia in 2026.</h2>
+			<a class="static-contact-link" href={contactHref}>Contact us</a>
+		</section>
+	</div>
+</section>
+
+<script>
+	import "../scripts/verify-scrolly";
+</script>
