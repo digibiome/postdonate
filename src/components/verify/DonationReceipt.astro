@@ -6,36 +6,48 @@ interface Props {
 const { tagged = false } = Astro.props;
 ---
 
-<article class:list={["donation-receipt", { "donation-receipt--tagged": tagged }]}>
-	<div class="receipt-edge receipt-edge--top" aria-hidden="true"></div>
-	<div class="receipt-body">
-		<header class="receipt-row receipt-store">
+<article
+	class:list={[
+		"w-full font-receipt text-[clamp(0.72rem,1.03vw,1rem)] leading-none text-black",
+	]}
+>
+	<div
+		class="h-2.5 w-full bg-[url('/assets/verify/receipt-edge.svg')] bg-[length:1.5rem_0.625rem] bg-center bg-repeat-x"
+		aria-hidden="true"
+	></div>
+	<div class="bg-[#eeeded]">
+		<header class="flex items-center justify-between gap-4 px-3 pt-5 pb-3 text-base">
 			<strong>McGyver</strong>
 			<span>Mutiara Damansara</span>
 		</header>
-		<div class="receipt-row receipt-order">
+		<div
+			class="flex items-center justify-between gap-4 border-y border-dashed border-black px-3 py-2 text-sm"
+		>
 			<span>Order</span>
 			<span>No: 54</span>
 		</div>
-		<div class="receipt-items">
-			<div class="receipt-row">
+		<div class="grid gap-2 p-3">
+			<div class="flex items-center justify-between gap-4 text-sm">
 				<strong>McBurger Set</strong>
-				<span>16.90</span>
+				<span class="text-base">16.90</span>
 			</div>
-			<div class="receipt-row">
+			<div class="flex items-center justify-between gap-4 text-sm">
 				<strong>McWhurries</strong>
-				<span>4.60</span>
+				<span class="text-base">4.60</span>
 			</div>
 		</div>
-		<div class="receipt-totals">
-			<div class="receipt-total-row">
+		<div class="grid justify-items-end gap-2 px-3 pt-2 pb-4 text-sm">
+			<div class="grid grid-cols-[auto_3rem] gap-3 text-right">
 				<span>SST (8%)</span>
 				<span>1.72</span>
 			</div>
-			<div class="receipt-total-row receipt-donation" data-receipt-donation>
-				<span class="receipt-donation-label">
+			<div
+				class="grid grid-cols-[auto_3rem] gap-3 text-right text-verify-blue"
+				data-receipt-donation
+			>
+				<span class="inline-flex items-center gap-[0.35em]">
 					<span
-						class="receipt-donation-pulse"
+						class="size-[0.68em] flex-none animate-donation-pulse rounded-full bg-verify-blue motion-reduce:animate-none"
 						data-donation-pulse
 						aria-hidden="true"
 					></span>
@@ -43,7 +55,7 @@ const { tagged = false } = Astro.props;
 				</span>
 				<strong>0.08</strong>
 			</div>
-			<div class="receipt-total-row">
+			<div class="grid grid-cols-[auto_3rem] gap-3 text-right">
 				<span>Total</span>
 				<strong>23.30</strong>
 			</div>
@@ -52,14 +64,21 @@ const { tagged = false } = Astro.props;
 
 	{
 		tagged && (
-			<div class="receipt-tracker" data-receipt-extension>
-				<p>DonAid Donation Tracker</p>
+			<div
+				class="grid justify-items-center overflow-hidden border-t border-dashed border-black bg-[#eeeded] pb-3.5 text-center will-change-[height]"
+				data-receipt-extension
+			>
+				<p class="mt-3 mb-0 font-semibold">DonAid Donation Tracker</p>
 				<img
+					class="aspect-square w-[72.22%] brightness-0 grayscale"
 					src="/assets/verify/donation-qr.svg"
 					alt="DonAid donation tracker QR code"
 				/>
-				<div class="receipt-tracking-id" data-tracking-id-reveal>
-					<code>
+				<div
+					class="grid w-full place-items-center overflow-hidden pb-4 will-change-[height]"
+					data-tracking-id-reveal
+				>
+					<code class="font-receipt text-[0.7rem] leading-[1.1] font-normal text-verify-blue">
 						KUL-TLF-BOOKS-MCG-MUT-1-
 						<br />
 						MYR-0.08-20251023-13:08:14.322-V0
@@ -68,5 +87,8 @@ const { tagged = false } = Astro.props;
 			</div>
 		)
 	}
-	<div class="receipt-edge receipt-edge--bottom" aria-hidden="true"></div>
+	<div
+		class="h-2.5 w-full -scale-y-100 bg-[url('/assets/verify/receipt-edge.svg')] bg-[length:1.5rem_0.625rem] bg-center bg-repeat-x"
+		aria-hidden="true"
+	></div>
 </article>

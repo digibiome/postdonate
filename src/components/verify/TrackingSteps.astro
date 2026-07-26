@@ -1,43 +1,112 @@
-<div class="tracking-steps" data-tracking-steps>
-	<div class="tracking-line" aria-hidden="true">
-		<span data-tracking-line></span>
+<div
+	class="relative h-[clamp(16rem,32vw,19.5rem)] font-brand"
+	data-tracking-steps
+>
+	<div
+		class="absolute top-[1.125rem] left-3 h-[calc(100%-4.125rem)] w-px -translate-x-1/2 bg-stone-300"
+		aria-hidden="true"
+	>
+		<span
+			class="block h-full w-full origin-top scale-y-0 bg-verify-blue"
+			data-tracking-line
+		></span>
 	</div>
 
-	<div class="tracking-step tracking-step--collected">
-		<span class="tracking-dot">
-			<span class="tracking-dot__core" data-dot-core="collected"></span>
-			<span class="tracking-dot__ring" data-dot-ring="collected"></span>
+	<div
+		class="absolute top-0 left-0 flex items-start gap-5 text-stone-400"
+		data-tracking-step="collected"
+	>
+		<span class="relative block size-6 flex-none">
+			<span
+				class="absolute inset-0 block rounded-full bg-stone-300"
+				data-dot-core="collected"
+			></span>
+			<span
+				class="invisible absolute -inset-1.5 block rounded-full border border-verify-blue opacity-0"
+				data-dot-ring="collected"
+			></span>
 		</span>
 		<div>
-			<p>Collected</p>
-			<span class="tracking-status" data-status="collected-pending">Pending...</span>
-			<span class="tracking-status" data-status="collected-verified">Verified</span>
+			<p class="w-full text-[clamp(1.75rem,1rem+1.45vw,2.25rem)] leading-none">
+				Collected
+			</p>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="collected-pending">Pending...</span
+			>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="collected-verified"
+				data-verified-status>Verified</span
+			>
 		</div>
 	</div>
 
-	<div class="tracking-step tracking-step--audited">
-		<span class="tracking-dot">
-			<span class="tracking-dot__core" data-dot-core="audited"></span>
-			<span class="tracking-dot__ring" data-dot-ring="audited"></span>
+	<div
+		class="absolute top-[39.4%] left-0 flex items-start gap-5 text-stone-400"
+		data-tracking-step="audited"
+	>
+		<span class="relative block size-6 flex-none">
+			<span
+				class="absolute inset-0 block rounded-full bg-stone-300"
+				data-dot-core="audited"
+			></span>
+			<span
+				class="invisible absolute -inset-1.5 block rounded-full border border-verify-blue opacity-0"
+				data-dot-ring="audited"
+			></span>
 		</span>
 		<div>
-			<p>Audited</p>
-			<span class="tracking-status" data-status="audited-trustee">by Trustee</span>
-			<span class="tracking-status" data-status="audited-pending">Pending...</span>
-			<span class="tracking-status" data-status="audited-verified">Verified</span>
+			<p class="w-full text-[clamp(1.75rem,1rem+1.45vw,2.25rem)] leading-none">
+				Audited
+			</p>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="audited-trustee">by Trustee</span
+			>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="audited-pending">Pending...</span
+			>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="audited-verified"
+				data-verified-status>Verified</span
+			>
 		</div>
 	</div>
 
-	<div class="tracking-step tracking-step--released">
-		<span class="tracking-dot">
-			<span class="tracking-dot__core" data-dot-core="released"></span>
-			<span class="tracking-dot__ring" data-dot-ring="released"></span>
+	<div
+		class="absolute top-[78.8%] left-0 flex items-start gap-5 text-stone-400"
+		data-tracking-step="released"
+	>
+		<span class="relative block size-6 flex-none">
+			<span
+				class="absolute inset-0 block rounded-full bg-stone-300"
+				data-dot-core="released"
+			></span>
+			<span
+				class="invisible absolute -inset-1.5 block rounded-full border border-verify-blue opacity-0"
+				data-dot-ring="released"
+			></span>
 		</span>
 		<div>
-			<p>Released</p>
-			<span class="tracking-status" data-status="released-charity">to Charity</span>
-			<span class="tracking-status" data-status="released-pending">Pending...</span>
-			<span class="tracking-status" data-status="released-verified">Verified</span>
+			<p class="w-full text-[clamp(1.75rem,1rem+1.45vw,2.25rem)] leading-none">
+				Released
+			</p>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="released-charity">to Charity</span
+			>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="released-pending">Pending...</span
+			>
+			<span
+				class="invisible absolute mt-2 whitespace-nowrap text-[clamp(1.125rem,1.75vw,1.5rem)] leading-none text-stone-500 opacity-0"
+				data-status="released-verified"
+				data-verified-status>Verified</span
+			>
 		</div>
 	</div>
 </div>
