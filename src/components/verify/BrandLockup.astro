@@ -7,7 +7,7 @@ interface Props {
 const { class: className, size = "header" } = Astro.props;
 
 const sizeClasses: Record<NonNullable<Props["size"]>, string> = {
-	header: "text-[clamp(3rem,1rem+3vw,4rem)]",
+	header: "text-[clamp(2.5rem,1.5rem+1.75vw,3rem)]",
 	cover: "text-[1em]",
 	footer: "text-[clamp(8rem,2rem+10.8vw,11.25rem)]",
 };

@@ -4,10 +4,22 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const INTRO_SEQUENCE_EXTRA = 2;
-const TIMELINE_UNITS = 12 + INTRO_SEQUENCE_EXTRA;
-const framePosition = (index: number) =>
-  index === 0 ? 0 : index + INTRO_SEQUENCE_EXTRA;
-const afterIntro = (position: number) => position + INTRO_SEQUENCE_EXTRA;
+const TAGGED_SEQUENCE_EXTRA = 1;
+const TIMELINE_UNITS =
+  12 + INTRO_SEQUENCE_EXTRA + TAGGED_SEQUENCE_EXTRA;
+const framePosition = (index: number) => {
+  if (index === 0) return 0;
+
+  return (
+    index +
+    INTRO_SEQUENCE_EXTRA +
+    (index >= 2 ? TAGGED_SEQUENCE_EXTRA : 0)
+  );
+};
+const afterIntro = (position: number) =>
+  position +
+  INTRO_SEQUENCE_EXTRA +
+  (position >= 2 ? TAGGED_SEQUENCE_EXTRA : 0);
 
 interface BlobFrame {
   label: `frame-${string}`;
@@ -253,8 +265,8 @@ const initializeScrolly = (root: HTMLElement) => {
           )
           .addLabel("rounded-question-enter", 1.84)
           .set("[data-rounded-question]", { autoAlpha: 1 }, 1.84)
-          .to("[data-rounded]", { autoAlpha: 0 }, afterIntro(1.12))
-          .set("[data-tagged-copy]", { autoAlpha: 1 }, afterIntro(1.24))
+          .set("[data-rounded]", { autoAlpha: 0 }, afterIntro(1.64))
+          .set("[data-tagged-copy]", { autoAlpha: 1 }, afterIntro(0.88))
           .to(
             receipt,
             {
@@ -275,7 +287,7 @@ const initializeScrolly = (root: HTMLElement) => {
             },
             afterIntro(1.1),
           )
-          .to("[data-tagged-copy]", { autoAlpha: 0, x: -20 }, afterIntro(2.12))
+          .set("[data-tagged-copy]", { autoAlpha: 0 }, afterIntro(2.6))
           .to(
             receipt,
             {
@@ -454,7 +466,6 @@ const initializeScrolly = (root: HTMLElement) => {
         const revealLineCues: Array<[string, number]> = [
           ["[data-rounded-copy]", 0.96],
           ["[data-rounded-question]", 1.84],
-          ["[data-tagged-copy]", afterIntro(1.24)],
           ["[data-void-copy]", afterIntro(2.28)],
           ["[data-scanner]", afterIntro(3.26)],
           ['[data-tracker-copy="6"]', afterIntro(4.28)],
@@ -481,9 +492,103 @@ const initializeScrolly = (root: HTMLElement) => {
           );
         });
 
+        const taggedBrandEnter = afterIntro(0.88);
+        const taggedBrandMove = afterIntro(1.73);
+        const taggedBrandMoveDuration = 0.62;
+        const taggedCopyEnter =
+          taggedBrandMove + taggedBrandMoveDuration + 0.06;
+        const taggedCopyExit = afterIntro(2.12);
+        const roundedCopyExit = afterIntro(1.03);
+        const taggedBrandLine =
+          "[data-tagged-copy] [data-story-line]:first-child";
+        const taggedSupportingLines =
+          "[data-tagged-copy] [data-story-line]:not(:first-child)";
+        const taggedCopy = stage.querySelector<HTMLElement>(
+          "[data-tagged-copy]",
+        );
+        const taggedBrand = stage.querySelector<HTMLElement>(taggedBrandLine);
+        const taggedBrandCenteredY = () => {
+          if (!taggedCopy || !taggedBrand) return 0;
+
+          const brandCenter =
+            taggedCopy.offsetTop +
+            taggedBrand.offsetTop +
+            taggedBrand.offsetHeight / 2;
+
+          return stage.clientHeight / 2 - brandCenter;
+        };
+
+        timeline.to(
+          "[data-rounded] [data-story-line]",
+          {
+            autoAlpha: 0,
+            y: -18,
+            duration: 0.4,
+            stagger: 0.07,
+            ease: "power2.out",
+          },
+          roundedCopyExit,
+        );
+
+        timeline
+          .fromTo(
+            taggedBrandLine,
+            {
+              autoAlpha: 0,
+              y: () => taggedBrandCenteredY() + 22,
+            },
+            {
+              autoAlpha: 1,
+              y: taggedBrandCenteredY,
+              duration: taggedBrandMove - taggedBrandEnter,
+              ease: "power2.inOut",
+            },
+            taggedBrandEnter,
+          )
+          .to(
+            taggedBrandLine,
+            {
+              y: 0,
+              duration: taggedBrandMoveDuration,
+              ease: "power2.inOut",
+            },
+            taggedBrandMove,
+          )
+          .fromTo(
+            taggedSupportingLines,
+            { autoAlpha: 0, y: 22 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.4,
+              stagger: 0.08,
+              ease: "power2.out",
+            },
+            taggedCopyEnter,
+          )
+          .to(
+            taggedBrandLine,
+            {
+              autoAlpha: 0,
+              y: -18,
+              duration: 0.4,
+              ease: "power2.in",
+            },
+            taggedCopyExit,
+          )
+          .to(
+            taggedSupportingLines,
+            {
+              autoAlpha: 0,
+              x: 28,
+              duration: 0.4,
+              stagger: 0.07,
+              ease: "power2.in",
+            },
+            taggedCopyExit,
+          );
+
         const hideLineCues: Array<[string, number]> = [
-          ["[data-rounded]", afterIntro(1.12)],
-          ["[data-tagged-copy]", afterIntro(2.12)],
           ["[data-void-copy]", afterIntro(3.1)],
           ["[data-scanner]", afterIntro(4.08)],
           ['[data-tracker-copy="6"]', afterIntro(5.1)],
