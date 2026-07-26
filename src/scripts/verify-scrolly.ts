@@ -1,0 +1,530 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const INTRO_SEQUENCE_EXTRA = 2;
+const TIMELINE_UNITS = 12 + INTRO_SEQUENCE_EXTRA;
+const framePosition = (index: number) =>
+  index === 0 ? 0 : index + INTRO_SEQUENCE_EXTRA;
+const afterIntro = (position: number) => position + INTRO_SEQUENCE_EXTRA;
+
+interface BlobFrame {
+  label: `frame-${string}`;
+  x: number;
+  y: number;
+  rotation: number;
+  scale: number;
+}
+
+const storyFrames: BlobFrame[] = [
+  { label: "frame-01", x: -340, y: 200, rotation: 90, scale: 0.74 },
+  { label: "frame-02", x: -285, y: 45, rotation: 86, scale: 0.76 },
+  { label: "frame-03", x: 405, y: 245, rotation: 80, scale: 0.76 },
+  { label: "frame-04", x: -215, y: 125, rotation: 72, scale: 0.78 },
+  { label: "frame-05", x: 0, y: 315, rotation: 90, scale: 0.75 },
+  { label: "frame-06", x: -355, y: -315, rotation: 88, scale: 0.76 },
+  { label: "frame-07", x: -260, y: -110, rotation: 82, scale: 0.76 },
+  { label: "frame-08", x: -70, y: -25, rotation: 74, scale: 0.78 },
+  { label: "frame-09", x: -330, y: 250, rotation: 84, scale: 0.78 },
+  { label: "frame-10", x: 185, y: 275, rotation: 92, scale: 0.76 },
+  { label: "frame-11", x: 150, y: -20, rotation: 90, scale: 0.68 },
+  { label: "frame-12", x: 160, y: 175, rotation: 90, scale: 0.58 },
+  { label: "frame-13", x: -200, y: -250, rotation: 90, scale: 0.58 },
+];
+
+const selectAll = (root: Element, selector: string) =>
+  Array.from(root.querySelectorAll<HTMLElement>(selector));
+
+const prepareStoryLines = (container: HTMLElement) => {
+  if (container.querySelector(":scope > [data-story-line]")) return;
+
+  const fragment = document.createDocumentFragment();
+  let currentLine: ChildNode[] = [];
+
+  const appendLine = () => {
+    const hasContent = currentLine.some(
+      (node) => node.nodeType !== Node.TEXT_NODE || node.textContent?.trim(),
+    );
+
+    if (hasContent) {
+      const line = document.createElement("span");
+      line.className = "story-line";
+      line.dataset.storyLine = "";
+      currentLine.forEach((node) => line.appendChild(node));
+      fragment.append(line);
+    }
+
+    currentLine = [];
+  };
+
+  Array.from(container.childNodes).forEach((node) => {
+    if (node instanceof HTMLBRElement) {
+      appendLine();
+      return;
+    }
+
+    currentLine.push(node);
+  });
+
+  appendLine();
+  container.replaceChildren(fragment);
+};
+
+const initializeScrolly = (root: HTMLElement) => {
+  if (root.dataset.initialized === "true") return;
+  root.dataset.initialized = "true";
+
+  selectAll(root, "[data-animate-lines]").forEach(prepareStoryLines);
+
+  const motion = root.querySelector<HTMLElement>("[data-verify-motion]");
+  const stage = root.querySelector<HTMLElement>("[data-verify-stage]");
+  const blob = root.querySelector<HTMLElement>("[data-blob]");
+  const receipt = root.querySelector<HTMLElement>("[data-story-receipt]");
+  const receiptExtension = root.querySelector<HTMLElement>(
+    "[data-receipt-extension]",
+  );
+  const trackingIdReveal = root.querySelector<HTMLElement>(
+    "[data-tracking-id-reveal]",
+  );
+
+  if (
+    !motion ||
+    !stage ||
+    !blob ||
+    !receipt ||
+    !receiptExtension ||
+    !trackingIdReveal
+  )
+    return;
+
+  const matchMedia = gsap.matchMedia();
+
+  matchMedia.add(
+    "(min-width: 64rem) and (prefers-reduced-motion: no-preference)",
+    () => {
+      const scope = gsap.context(() => {
+        const hiddenAtStart = [
+          "[data-rounded]",
+          "[data-brand-header]",
+          "[data-tagged-copy]",
+          "[data-void-copy]",
+          "[data-scanner]",
+          "[data-tracker]",
+          "[data-tracker-copy]",
+          "[data-notified]",
+          "[data-contact]",
+        ];
+
+        gsap.set(hiddenAtStart, { autoAlpha: 0 });
+        gsap.set("[data-cover]", { autoAlpha: 1 });
+        gsap.set("[data-rounded]", { autoAlpha: 1 });
+        gsap.set(["[data-rounded-copy]", "[data-rounded-question]"], {
+          autoAlpha: 0,
+        });
+        gsap.set(receipt, {
+          xPercent: -50,
+          y: () => window.innerHeight * 0.765,
+          autoAlpha: 1,
+        });
+        gsap.set(receiptExtension, {
+          height: 0,
+          paddingBottom: 0,
+          borderColor: "transparent",
+        });
+        gsap.set(trackingIdReveal, {
+          height: 0,
+          paddingBottom: 0,
+          autoAlpha: 0,
+        });
+        gsap.set("[data-final-lockup]", { autoAlpha: 1, y: 0 });
+        gsap.set("[data-footer-nav]", { y: 0 });
+        gsap.set("[data-tracking-line]", { scaleY: 0, transformOrigin: "top" });
+
+        gsap.set('[data-dot-core="collected"]', {
+          backgroundColor: "#1400ff",
+        });
+        gsap.set(['[data-dot-core="audited"]', '[data-dot-core="released"]'], {
+          backgroundColor: "#d6d3d1",
+        });
+        gsap.set('[data-dot-ring="collected"]', { autoAlpha: 1 });
+        gsap.set(['[data-dot-ring="audited"]', '[data-dot-ring="released"]'], {
+          autoAlpha: 0,
+        });
+        gsap.set(".tracking-step--collected", { color: "#44403c" });
+        gsap.set([".tracking-step--audited", ".tracking-step--released"], {
+          color: "#a8a29e",
+        });
+        gsap.set("[data-status]", { autoAlpha: 0 });
+        gsap.set(
+          [
+            '[data-status="collected-pending"]',
+            '[data-status="audited-trustee"]',
+            '[data-status="released-charity"]',
+          ],
+          { autoAlpha: 1 },
+        );
+
+        gsap.set(blob, {
+          xPercent: -50,
+          yPercent: -50,
+          x: storyFrames[0].x,
+          y: storyFrames[0].y,
+          rotation: storyFrames[0].rotation,
+          scale: storyFrames[0].scale,
+          autoAlpha: 1,
+        });
+
+        const timeline = gsap.timeline({
+          defaults: { duration: 0.72, ease: "power2.inOut" },
+          scrollTrigger: {
+            id: "donaid-verify-story",
+            trigger: motion,
+            start: "top top",
+            end: () => `+=${window.innerHeight * TIMELINE_UNITS}`,
+            pin: stage,
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+          },
+        });
+
+        storyFrames.forEach((frame, index) => {
+          const position = framePosition(index);
+          timeline.addLabel(frame.label, position);
+          if (index === 0) return;
+          const previousPosition = framePosition(index - 1);
+          timeline.to(
+            blob,
+            {
+              x: frame.x,
+              y: frame.y,
+              rotation: frame.rotation,
+              scale: frame.scale,
+              duration: position - previousPosition,
+              ease: "sine.inOut",
+            },
+            previousPosition,
+          );
+        });
+
+        timeline
+          .addLabel("intro-exit", 0)
+          .to(
+            "[data-cover-headline] > [data-story-line]",
+            {
+              autoAlpha: 0,
+              y: -24,
+              duration: 0.52,
+              stagger: 0.1,
+            },
+            0.08,
+          )
+          .to(
+            receipt,
+            {
+              y: () => window.innerHeight * 0.48,
+              duration: 1.68,
+              ease: "sine.inOut",
+            },
+            0,
+          )
+          .addLabel("rounded-copy-enter", 0.96)
+          .to(
+            "[data-cover-imagine] > [data-story-line]",
+            { autoAlpha: 0, duration: 0.72 },
+            0.96,
+          )
+          .set("[data-rounded-copy]", { autoAlpha: 1 }, 0.96)
+          .to(
+            receipt,
+            {
+              y: () => window.innerHeight * 0.345,
+              duration: 1.32,
+              ease: "sine.inOut",
+            },
+            1.68,
+          )
+          .addLabel("rounded-question-enter", 1.84)
+          .set("[data-rounded-question]", { autoAlpha: 1 }, 1.84)
+          .to("[data-rounded]", { autoAlpha: 0 }, afterIntro(1.12))
+          .set("[data-tagged-copy]", { autoAlpha: 1 }, afterIntro(1.24))
+          .to(
+            receipt,
+            {
+              y: () => window.innerHeight * 0.086,
+              duration: 1,
+              ease: "sine.inOut",
+            },
+            afterIntro(1),
+          )
+          .to(
+            receiptExtension,
+            {
+              height: "auto",
+              paddingBottom: "0.875rem",
+              borderColor: "#000",
+              duration: 0.88,
+              ease: "power2.inOut",
+            },
+            afterIntro(1.1),
+          )
+          .to("[data-tagged-copy]", { autoAlpha: 0, x: -20 }, afterIntro(2.12))
+          .to(
+            receipt,
+            {
+              y: -10,
+              duration: 1,
+              ease: "sine.inOut",
+            },
+            afterIntro(2),
+          )
+          .to("[data-brand-header]", { autoAlpha: 1 }, afterIntro(2.24))
+          .set("[data-void-copy]", { autoAlpha: 1, x: 0 }, afterIntro(2.28))
+          .to(
+            trackingIdReveal,
+            {
+              height: "auto",
+              paddingBottom: "1rem",
+              autoAlpha: 1,
+              duration: 0.52,
+              ease: "power2.inOut",
+            },
+            afterIntro(2.42),
+          )
+          .to(
+            "[data-receipt-donation]",
+            { color: "#000", duration: 0.3 },
+            afterIntro(2.5),
+          )
+          .to(
+            "[data-donation-pulse]",
+            { autoAlpha: 0, duration: 0.2 },
+            afterIntro(2.5),
+          )
+          .to([receipt, "[data-void-copy]"], { autoAlpha: 0 }, afterIntro(3.1))
+          .to("[data-scanner]", { autoAlpha: 1 }, afterIntro(3.26))
+          .to("[data-scanner]", { autoAlpha: 0, scale: 0.94 }, afterIntro(4.08))
+          .to("[data-tracker]", { autoAlpha: 1 }, afterIntro(4.26))
+          .set('[data-tracker-copy="6"]', { autoAlpha: 1 }, afterIntro(4.28))
+          .to(
+            '[data-tracker-copy="6"]',
+            { autoAlpha: 0, y: -16 },
+            afterIntro(5.1),
+          )
+          .set('[data-tracker-copy="7"]', { autoAlpha: 1 }, afterIntro(5.26))
+          .to('[data-dot-ring="collected"]', { autoAlpha: 0 }, afterIntro(5.12))
+          .to('[data-dot-ring="audited"]', { autoAlpha: 1 }, afterIntro(5.24))
+          .to("[data-tracking-line]", { scaleY: 0.5 }, afterIntro(5.12))
+          .to(".tracking-step--audited", { color: "#44403c" }, afterIntro(5.18))
+          .to(
+            '[data-status="collected-pending"]',
+            { autoAlpha: 0 },
+            afterIntro(5.08),
+          )
+          .to(
+            '[data-status="collected-verified"]',
+            { autoAlpha: 1 },
+            afterIntro(5.2),
+          )
+          .to(
+            '[data-status="audited-trustee"]',
+            { autoAlpha: 0 },
+            afterIntro(5.08),
+          )
+          .to(
+            '[data-status="audited-pending"]',
+            { autoAlpha: 1 },
+            afterIntro(5.2),
+          )
+          .to(
+            '[data-tracker-copy="7"]',
+            { autoAlpha: 0, y: -16 },
+            afterIntro(6.1),
+          )
+          .set('[data-tracker-copy="8"]', { autoAlpha: 1 }, afterIntro(6.26))
+          .to('[data-dot-ring="audited"]', { autoAlpha: 0 }, afterIntro(6.12))
+          .to(
+            '[data-dot-core="audited"]',
+            { backgroundColor: "#1400ff" },
+            afterIntro(6.12),
+          )
+          .to('[data-dot-ring="released"]', { autoAlpha: 1 }, afterIntro(6.24))
+          .to("[data-tracking-line]", { scaleY: 1 }, afterIntro(6.12))
+          .to(
+            '[data-status="audited-pending"]',
+            { autoAlpha: 0 },
+            afterIntro(6.08),
+          )
+          .to(
+            '[data-status="audited-verified"]',
+            { autoAlpha: 1 },
+            afterIntro(6.2),
+          )
+          .to(
+            '[data-status="released-charity"]',
+            { autoAlpha: 0 },
+            afterIntro(6.08),
+          )
+          .to(
+            '[data-status="released-pending"]',
+            { autoAlpha: 1 },
+            afterIntro(6.2),
+          )
+          .to(
+            '[data-tracker-copy="8"]',
+            { autoAlpha: 0, y: -16 },
+            afterIntro(7.1),
+          )
+          .set('[data-tracker-copy="9"]', { autoAlpha: 1 }, afterIntro(7.26))
+          .to(
+            '[data-tracker-copy="9"]',
+            { autoAlpha: 0, y: -16 },
+            afterIntro(8.1),
+          )
+          .set('[data-tracker-copy="10"]', { autoAlpha: 1 }, afterIntro(8.26))
+          .to('[data-dot-ring="released"]', { autoAlpha: 0 }, afterIntro(8.12))
+          .to(
+            '[data-dot-core="released"]',
+            { backgroundColor: "#1400ff" },
+            afterIntro(8.12),
+          )
+          .to(
+            ".tracking-step--released",
+            { color: "#44403c" },
+            afterIntro(8.18),
+          )
+          .to(
+            '[data-status="released-pending"]',
+            { autoAlpha: 0 },
+            afterIntro(8.08),
+          )
+          .to(
+            '[data-status="released-verified"]',
+            { autoAlpha: 1 },
+            afterIntro(8.2),
+          )
+          .to(
+            ["[data-tracker]", '[data-tracker-copy="10"]'],
+            { autoAlpha: 0, y: -16 },
+            afterIntro(9.08),
+          )
+          .to("[data-notified]", { autoAlpha: 1 }, afterIntro(9.24))
+          .to(
+            ["[data-notified]", "[data-brand-header]"],
+            { autoAlpha: 0, y: -16 },
+            afterIntro(10.08),
+          )
+          .to("[data-contact]", { autoAlpha: 1 }, afterIntro(10.24))
+          .to(
+            "[data-contact-copy]",
+            { autoAlpha: 0, y: -24 },
+            afterIntro(11.08),
+          )
+          .to(
+            "[data-footer-nav]",
+            { y: () => -window.innerHeight * 0.42 },
+            afterIntro(11.08),
+          )
+          .to("[data-footer-nav] a", { color: "#a8a29e" }, afterIntro(11.08))
+          .to(
+            [
+              "[data-footer-nav] > :first-child",
+              "[data-footer-nav] > :nth-child(2)",
+            ],
+            { opacity: 1 },
+            afterIntro(11.08),
+          )
+          .to(
+            "[data-final-lockup]",
+            { y: () => -window.innerHeight * 0.28 },
+            afterIntro(11.08),
+          );
+
+        const revealLineCues: Array<[string, number]> = [
+          ["[data-rounded-copy]", 0.96],
+          ["[data-rounded-question]", 1.84],
+          ["[data-tagged-copy]", afterIntro(1.24)],
+          ["[data-void-copy]", afterIntro(2.28)],
+          ["[data-scanner]", afterIntro(3.26)],
+          ['[data-tracker-copy="6"]', afterIntro(4.28)],
+          ['[data-tracker-copy="7"]', afterIntro(5.26)],
+          ['[data-tracker-copy="8"]', afterIntro(6.26)],
+          ['[data-tracker-copy="9"]', afterIntro(7.26)],
+          ['[data-tracker-copy="10"]', afterIntro(8.26)],
+          ["[data-notified]", afterIntro(9.24)],
+          ["[data-contact-copy]", afterIntro(10.24)],
+        ];
+
+        revealLineCues.forEach(([selector, position]) => {
+          timeline.fromTo(
+            `${selector} [data-story-line]`,
+            { autoAlpha: 0, y: 22 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.46,
+              stagger: 0.08,
+              ease: "power2.out",
+            },
+            position,
+          );
+        });
+
+        const hideLineCues: Array<[string, number]> = [
+          ["[data-rounded]", afterIntro(1.12)],
+          ["[data-tagged-copy]", afterIntro(2.12)],
+          ["[data-void-copy]", afterIntro(3.1)],
+          ["[data-scanner]", afterIntro(4.08)],
+          ['[data-tracker-copy="6"]', afterIntro(5.1)],
+          ['[data-tracker-copy="7"]', afterIntro(6.1)],
+          ['[data-tracker-copy="8"]', afterIntro(7.1)],
+          ['[data-tracker-copy="9"]', afterIntro(8.1)],
+          ['[data-tracker-copy="10"]', afterIntro(9.08)],
+          ["[data-notified]", afterIntro(10.08)],
+          ["[data-contact-copy]", afterIntro(11.08)],
+        ];
+
+        hideLineCues.forEach(([selector, position]) => {
+          timeline.to(
+            `${selector} [data-story-line]`,
+            {
+              autoAlpha: 0,
+              y: -18,
+              duration: 0.4,
+              stagger: 0.07,
+              ease: "power2.in",
+            },
+            position,
+          );
+        });
+
+        timeline.duration(TIMELINE_UNITS);
+
+        const refreshAfterAssets = async () => {
+          await document.fonts.ready;
+          const images = selectAll(stage, "img");
+          await Promise.allSettled(
+            images.map((image) =>
+              image instanceof HTMLImageElement && image.decode
+                ? image.decode()
+                : Promise.resolve(),
+            ),
+          );
+          ScrollTrigger.refresh();
+        };
+
+        void refreshAfterAssets();
+      }, stage);
+
+      return () => scope.revert();
+    },
+  );
+
+  const cleanup = () => matchMedia.revert();
+  window.addEventListener("pagehide", cleanup, { once: true });
+};
+
+document
+  .querySelectorAll<HTMLElement>("[data-verify-scrolly]")
+  .forEach(initializeScrolly);

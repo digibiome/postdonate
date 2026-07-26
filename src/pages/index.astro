@@ -1,4 +1,5 @@
 ---
+import VerifyScrolly from "../components/VerifyScrolly.astro";
 import "../styles/global.css";
 ---
 
@@ -11,28 +12,13 @@ import "../styles/global.css";
 		<meta name="generator" content={Astro.generator} />
 		<meta
 			name="description"
-			content="DonAid helps communities coordinate donations with clarity."
+			content="DonAid Verify makes low denomination charity donations trackable from collection through audit and release."
 		/>
-		<title>DonAid</title>
+		<title>DonAid Verify — Track every donation</title>
 	</head>
-	<body class="min-h-screen bg-emerald-950 text-white antialiased">
-		<main class="mx-auto flex min-h-screen max-w-5xl items-center px-6 py-20">
-			<section class="max-w-3xl">
-				<p class="mb-6 text-sm font-semibold tracking-[0.3em] text-emerald-300 uppercase">
-					DonAid
-				</p>
-				<h1 class="text-5xl leading-tight font-semibold tracking-tight sm:text-7xl">
-					Better tools for giving well.
-				</h1>
-				<p class="mt-8 max-w-2xl text-lg leading-8 text-emerald-100/80 sm:text-xl">
-					A new home for thoughtful donation tracking and community operations,
-					built with Astro, Tailwind CSS, and Cloudflare Workers.
-				</p>
-				<div class="mt-10 inline-flex items-center gap-3 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-5 py-3 text-sm text-emerald-100">
-					<span class="size-2 rounded-full bg-emerald-300"></span>
-					Foundation ready
-				</div>
-			</section>
+	<body>
+		<main>
+			<VerifyScrolly />
 		</main>
 	</body>
 </html>
