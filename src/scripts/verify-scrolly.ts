@@ -49,7 +49,7 @@ const prepareStoryLines = (container: HTMLElement) => {
 
     if (hasContent) {
       const line = document.createElement("span");
-      line.className = "story-line";
+      line.className = "block will-change-[transform,opacity]";
       line.dataset.storyLine = "";
       currentLine.forEach((node) => line.appendChild(node));
       fragment.append(line);
@@ -151,10 +151,16 @@ const initializeScrolly = (root: HTMLElement) => {
         gsap.set(['[data-dot-ring="audited"]', '[data-dot-ring="released"]'], {
           autoAlpha: 0,
         });
-        gsap.set(".tracking-step--collected", { color: "#44403c" });
-        gsap.set([".tracking-step--audited", ".tracking-step--released"], {
-          color: "#a8a29e",
-        });
+        gsap.set('[data-tracking-step="collected"]', { color: "#44403c" });
+        gsap.set(
+          [
+            '[data-tracking-step="audited"]',
+            '[data-tracking-step="released"]',
+          ],
+          {
+            color: "#a8a29e",
+          },
+        );
         gsap.set("[data-status]", { autoAlpha: 0 });
         gsap.set(
           [
@@ -316,7 +322,11 @@ const initializeScrolly = (root: HTMLElement) => {
           .to('[data-dot-ring="collected"]', { autoAlpha: 0 }, afterIntro(5.12))
           .to('[data-dot-ring="audited"]', { autoAlpha: 1 }, afterIntro(5.24))
           .to("[data-tracking-line]", { scaleY: 0.5 }, afterIntro(5.12))
-          .to(".tracking-step--audited", { color: "#44403c" }, afterIntro(5.18))
+          .to(
+            '[data-tracking-step="audited"]',
+            { color: "#44403c" },
+            afterIntro(5.18),
+          )
           .to(
             '[data-status="collected-pending"]',
             { autoAlpha: 0 },
@@ -390,7 +400,7 @@ const initializeScrolly = (root: HTMLElement) => {
             afterIntro(8.12),
           )
           .to(
-            ".tracking-step--released",
+            '[data-tracking-step="released"]',
             { color: "#44403c" },
             afterIntro(8.18),
           )

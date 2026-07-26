@@ -8,7 +8,7 @@ const contactEmail = "donaid@firas.works";
 const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid Verify pre-launch demonstration")}`;
 ---
 
-<section class="verify-scrolly" data-verify-scrolly>
+<section class="relative w-full bg-stone-200" data-verify-scrolly>
 	<ol class="sr-only">
 		<li>DonAid Verify is a global audit trail for low denomination donations to charity.</li>
 		<li>You have rounded up your order for a charity donation.</li>
@@ -26,39 +26,61 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 		</li>
 	</ol>
 
-	<div class="verify-motion" data-verify-motion>
-		<div class="verify-stage" data-verify-stage>
+	<div
+		class="relative min-h-dvh motion-reduce:hidden"
+		data-verify-motion
+	>
+		<div
+			class="relative isolate h-dvh min-h-[42rem] w-full overflow-clip bg-stone-200 [contain:paint] [@media(max-height:44rem)]:lg:min-h-[38rem]"
+			data-verify-stage
+		>
 			<img
-				class="verify-blob"
+				class="pointer-events-none absolute -z-10 top-1/2 left-1/2 h-auto w-[clamp(40rem,62.72vw,60rem)] origin-center will-change-[transform,opacity]"
 				data-blob
 				src="/assets/verify/blob.svg"
 				alt=""
 				aria-hidden="true"
 			/>
 
-			<div class="story-layer story-cover" data-cover aria-hidden="true">
-				<h1 data-cover-headline data-animate-lines>
+			<div
+				class="absolute inset-0 font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
+				data-cover
+				aria-hidden="true"
+			>
+				<h1
+					class="absolute top-4 left-6 w-[min(75.5vw,64rem)]"
+					data-cover-headline
+					data-animate-lines
+				>
 					<BrandLockup size="cover" />
 					<span> is a global audit trail for</span>
 					<br />
 					<span>for low denomination donations to charity</span>
 				</h1>
-				<p class="story-imagine" data-cover-imagine data-animate-lines>
+				<p
+					class="absolute top-[49%] left-1/2 -translate-x-1/2 whitespace-nowrap"
+					data-cover-imagine
+					data-animate-lines
+				>
 					Imagine this:
 				</p>
 			</div>
 
 			<div
-				class="story-object story-receipt story-receipt--shared"
+				class="absolute top-0 left-1/2 z-2 w-[clamp(18rem,26.35vw,25.5rem)] origin-center will-change-transform [@media(max-height:44rem)]:lg:origin-top"
 				data-story-receipt
 				aria-hidden="true"
 			>
 				<DonationReceipt tagged />
 			</div>
 
-			<div class="story-layer story-rounded" data-rounded aria-hidden="true">
+			<div
+				class="invisible absolute inset-0 opacity-0"
+				data-rounded
+				aria-hidden="true"
+			>
 				<p
-					class="story-copy story-copy--rounded"
+					class="absolute top-4 left-6 font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
 					data-rounded-copy
 					data-animate-lines
 				>
@@ -68,18 +90,30 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 					<br />
 					<span class="text-verify-blue">charity donation</span>
 				</p>
-				<p class="story-question" data-rounded-question data-animate-lines>
+				<p
+					class="absolute right-6 bottom-[11%] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
+					data-rounded-question
+					data-animate-lines
+				>
 					What’s after that?
 				</p>
 			</div>
 
-			<div class="story-brand" data-brand-header aria-hidden="true">
+			<div
+				class="invisible absolute top-4 left-6 opacity-0"
+				data-brand-header
+				aria-hidden="true"
+			>
 				<BrandLockup />
 			</div>
 
-			<div class="story-layer story-tagged-copy" data-tagged-copy aria-hidden="true">
+			<div
+				class="invisible absolute top-[33.3%] left-6 w-1/3 font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em] opacity-0"
+				data-tagged-copy
+				aria-hidden="true"
+			>
 				<p data-animate-lines>
-					<BrandLockup />
+					<BrandLockup class="mb-[0.16em]" />
 					<br />
 					tags every donation
 					<br />
@@ -88,7 +122,7 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 			</div>
 
 			<p
-				class="story-copy story-copy--void"
+				class="invisible absolute top-[35%] left-[65.5%] w-1/3 font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em] opacity-0"
 				data-void-copy
 				data-animate-lines
 				aria-hidden="true"
@@ -98,26 +132,38 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 				not lost in the void
 			</p>
 
-			<div class="story-layer story-scanner" data-scanner aria-hidden="true">
-				<p class="story-copy story-copy--scan" data-animate-lines>
+			<div
+				class="invisible absolute inset-0 opacity-0"
+				data-scanner
+				aria-hidden="true"
+			>
+				<p
+					class="absolute top-[42%] right-[65.5%] w-[30%] whitespace-nowrap text-right font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
+					data-animate-lines
+				>
 					Scan
 					<br />
 					the QR code
 				</p>
-				<div class="scanner-visual">
+				<div
+					class="absolute top-1/2 left-1/2 aspect-square w-[clamp(13rem,19.03vw,18.25rem)] -translate-x-1/2 -translate-y-1/2"
+				>
 					<img
-						class="scanner-qr"
+						class="absolute inset-0 size-full"
 						src="/assets/verify/donation-qr.svg"
 						alt="DonAid donation tracker QR code"
 					/>
 					<img
-						class="scanner-brackets"
+						class="absolute top-1/2 left-1/2 h-[113.8462%] w-[117.3077%] max-w-none -translate-x-1/2 -translate-y-1/2"
 						src="/assets/verify/scanner-brackets.svg"
 						alt=""
 						aria-hidden="true"
 					/>
 				</div>
-				<p class="story-copy story-copy--arrive" data-animate-lines>
+				<p
+					class="absolute top-[38%] left-[65.5%] whitespace-nowrap font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
+					data-animate-lines
+				>
 					See
 					<br />
 					the money
@@ -126,17 +172,29 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 				</p>
 			</div>
 
-			<div class="story-object story-tracker" data-tracker aria-hidden="true">
+			<div
+				class="invisible absolute top-[28.9%] left-[57%] w-[min(38vw,32rem)] opacity-0"
+				data-tracker
+				aria-hidden="true"
+			>
 				<TrackingSteps />
 			</div>
 
-			<div class="story-tracker-copies" aria-hidden="true">
-				<p class="story-copy tracker-copy" data-tracker-copy="6" data-animate-lines>
+			<div class="absolute inset-0" aria-hidden="true">
+				<p
+					class="invisible absolute bottom-[3.2%] left-6 w-[34rem] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em] opacity-0"
+					data-tracker-copy="6"
+					data-animate-lines
+				>
 					Track the donation
 					<br />
 					like a parcel
 				</p>
-				<p class="story-copy tracker-copy" data-tracker-copy="7" data-animate-lines>
+				<p
+					class="invisible absolute bottom-[4.3%] left-6 w-[34rem] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em] opacity-0"
+					data-tracker-copy="7"
+					data-animate-lines
+				>
 					Donation is counted
 					<br />
 					and confirmed by
@@ -145,7 +203,11 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 					<br />
 					partner
 				</p>
-				<p class="story-copy tracker-copy" data-tracker-copy="8" data-animate-lines>
+				<p
+					class="invisible absolute bottom-[4.3%] left-6 w-[34rem] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em] opacity-0"
+					data-tracker-copy="8"
+					data-animate-lines
+				>
 					The campaign
 					<br />
 					partner hands the
@@ -154,13 +216,17 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 					<br />
 					independent trustee
 				</p>
-				<p class="story-copy tracker-copy" data-tracker-copy="9" data-animate-lines>
+				<p
+					class="invisible absolute bottom-[3.2%] left-6 w-[34rem] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em] opacity-0"
+					data-tracker-copy="9"
+					data-animate-lines
+				>
 					Trustee audits the
 					<br />
 					numbers
 				</p>
 				<p
-					class="story-copy tracker-copy"
+					class="invisible absolute bottom-[3.2%] left-6 w-[34rem] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em] opacity-0"
 					data-tracker-copy="10"
 					data-animate-lines
 				>
@@ -170,25 +236,37 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 				</p>
 			</div>
 
-			<div class="story-layer story-notified" data-notified aria-hidden="true">
-				<p class="story-copy story-copy--notified" data-animate-lines>
+			<div
+				class="invisible absolute inset-0 opacity-0"
+				data-notified
+				aria-hidden="true"
+			>
+				<p
+					class="absolute top-[36.9%] left-6 w-[29rem] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
+					data-animate-lines
+				>
 					You can also be
 					<br />
 					notified of the
 					<br />
 					progress
 				</p>
-				<NotificationCard />
+				<div class="absolute top-1/2 left-[46%] -translate-y-1/2">
+					<NotificationCard />
+				</div>
 			</div>
 
-			<div class="story-layer story-contact" data-contact>
+			<div
+				class="invisible absolute inset-0 opacity-0"
+				data-contact
+			>
 				<p
-					class="story-contact-copy"
+					class="absolute top-4 left-6 w-[calc(100%-3rem)] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
 					data-contact-copy
 					data-animate-lines
 					aria-hidden="true"
 				>
-					<BrandLockup />
+					<BrandLockup class="text-[1em]" />
 					<span> pilot service</span>
 					<br />
 					launches in Malaysia in 2026. For a pre-launch
@@ -196,43 +274,81 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 					demonstration, please get in touch
 				</p>
 
-				<nav class="story-footer-nav" data-footer-nav aria-label="DonAid Verify footer">
-					<span>Legal</span>
-					<span>Benefits</span>
-					<a href={contactHref}>Contact us</a>
+				<nav
+					class="absolute right-6 bottom-[1.85rem] left-6 grid grid-cols-3 items-baseline font-brand text-[clamp(3rem,1rem+3vw,4rem)] leading-[1.05] font-bold tracking-[-0.03em] text-stone-400"
+					data-footer-nav
+					aria-label="DonAid Verify footer"
+				>
+					<span class="opacity-20">Legal</span>
+					<span class="text-center opacity-50">Benefits</span>
+					<a
+						class="justify-self-end text-verify-blue no-underline [-webkit-tap-highlight-color:transparent] hover:text-verify-blue! hover:underline hover:decoration-[0.08em] hover:underline-offset-[0.13em] focus-visible:rounded-sm focus-visible:text-verify-blue! focus-visible:underline focus-visible:decoration-[0.08em] focus-visible:underline-offset-[0.13em] focus-visible:outline-[0.15rem] focus-visible:outline-verify-blue focus-visible:outline-offset-[0.3rem]"
+						href={contactHref}>Contact us</a
+					>
 				</nav>
 
-				<div class="story-final-lockup" data-final-lockup aria-hidden="true">
+				<div
+					class="absolute top-[102%] left-6 whitespace-nowrap"
+					data-final-lockup
+					aria-hidden="true"
+				>
 					<BrandLockup size="footer" />
 				</div>
 			</div>
 		</div>
 	</div>
 
-	<div class="verify-static">
-		<section>
+	<div
+		class="mx-auto hidden max-w-6xl px-8 pt-16 pb-24 motion-reduce:block"
+	>
+		<section class="grid gap-8 border-b border-stone-300 py-16">
 			<BrandLockup />
-			<h2>Every donation is tagged and trackable</h2>
-			<DonationReceipt tagged />
+			<h2
+				class="max-w-3xl font-narrative text-[clamp(2rem,1rem+2vw,3rem)] leading-[1.35] font-normal"
+			>
+				Every donation is tagged and trackable
+			</h2>
+			<div class="w-[min(100%,22.5rem)]">
+				<DonationReceipt tagged />
+			</div>
 		</section>
-		<section>
-			<h2>Track the donation like a parcel</h2>
-			<div class="tracking-static-complete">
+		<section class="grid gap-8 border-b border-stone-300 py-16">
+			<h2
+				class="max-w-3xl font-narrative text-[clamp(2rem,1rem+2vw,3rem)] leading-[1.35] font-normal"
+			>
+				Track the donation like a parcel
+			</h2>
+			<div
+				class="w-[min(100%,30rem)] [&_[data-dot-core]]:bg-verify-blue [&_[data-status]]:invisible [&_[data-status]]:opacity-0 [&_[data-tracking-line]]:scale-y-100 [&_[data-tracking-step]]:text-stone-700 [&_[data-verified-status]]:visible [&_[data-verified-status]]:opacity-100"
+			>
 				<TrackingSteps />
 			</div>
-			<p>
+			<p
+				class="max-w-3xl font-narrative text-[clamp(2rem,1rem+2vw,3rem)] leading-[1.35] font-normal"
+			>
 				The campaign partner confirms the donation, an independent trustee audits
 				the numbers, and the money is released to the charity.
 			</p>
 		</section>
-		<section>
-			<h2>You can also be notified of the progress</h2>
+		<section class="grid gap-8 border-b border-stone-300 py-16">
+			<h2
+				class="max-w-3xl font-narrative text-[clamp(2rem,1rem+2vw,3rem)] leading-[1.35] font-normal"
+			>
+				You can also be notified of the progress
+			</h2>
 			<NotificationCard />
 		</section>
-		<section>
+		<section class="grid gap-8 border-b border-stone-300 py-16">
 			<BrandLockup />
-			<h2>DonAid Verify pilot service launches in Malaysia in 2026.</h2>
-			<a class="static-contact-link" href={contactHref}>Contact us</a>
+			<h2
+				class="max-w-3xl font-narrative text-[clamp(2rem,1rem+2vw,3rem)] leading-[1.35] font-normal"
+			>
+				DonAid Verify pilot service launches in Malaysia in 2026.
+			</h2>
+			<a
+				class="w-fit text-2xl font-bold text-verify-blue no-underline [-webkit-tap-highlight-color:transparent] hover:text-verify-blue! hover:underline hover:decoration-[0.08em] hover:underline-offset-[0.13em] focus-visible:rounded-sm focus-visible:text-verify-blue! focus-visible:underline focus-visible:decoration-[0.08em] focus-visible:underline-offset-[0.13em] focus-visible:outline-[0.15rem] focus-visible:outline-verify-blue focus-visible:outline-offset-[0.3rem]"
+				href={contactHref}>Contact us</a
+			>
 		</section>
 	</div>
 </section>
