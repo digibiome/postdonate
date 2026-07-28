@@ -1,5 +1,5 @@
 import { blobFrames } from "./blob";
-import { gsap, Observer } from "./gsap";
+import { gsap, ScrollTrigger } from "./gsap";
 
 const focalSnapPositions = [
   ["snap-cover", "cover"],
@@ -122,7 +122,9 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
   });
 
   const defaults = { duration: 0.72, ease: "power2.inOut" };
-  const story = gsap.timeline({ defaults }).addLabel("cover", 0);
+  const story = gsap
+    .timeline({ defaults, paused: true })
+    .addLabel("cover", 0);
 
   blobFrames.slice(1).forEach((frame, index) => {
     story
@@ -137,8 +139,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
       .addLabel(frame.label, ">");
   });
 
-  const intro = gsap
-    .timeline({ defaults })
+  story
     .to(
       "[data-cover-headline] > .story-line",
       {
@@ -147,7 +148,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.52,
         stagger: 0.1,
       },
-      0.08,
+      "cover+=0.08",
     )
     .to(
       receipt,
@@ -156,14 +157,14 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 1.68,
         ease: "sine.inOut",
       },
-      0,
+      "cover",
     )
     .to(
       "[data-cover-imagine] > .story-line",
       { autoAlpha: 0, duration: 0.46, ease: "power2.out" },
-      0.96,
+      "cover+=0.96",
     )
-    .set("[data-rounded-copy]", { autoAlpha: 1 }, 0.96)
+    .set("[data-rounded-copy]", { autoAlpha: 1 }, "cover+=0.96")
     .fromTo(
       "[data-rounded-copy] .story-line",
       { autoAlpha: 0, y: 22 },
@@ -174,7 +175,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.96,
+      "cover+=0.96",
     )
     .to(
       receipt,
@@ -183,9 +184,9 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 1.32,
         ease: "sine.inOut",
       },
-      1.68,
+      "cover+=1.68",
     )
-    .set("[data-rounded-question]", { autoAlpha: 1 }, 1.84)
+    .set("[data-rounded-question]", { autoAlpha: 1 }, "cover+=1.84")
     .fromTo(
       "[data-rounded-question] .story-line",
       { autoAlpha: 0, y: 22 },
@@ -196,7 +197,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      1.84,
+      "cover+=1.84",
     );
 
   const taggedCopy = stage.querySelector<HTMLElement>("[data-tagged-copy]");
@@ -205,9 +206,8 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
   const taggedSupportingLines =
     "[data-tagged-copy] .story-line:not(:first-child)";
 
-  const tagged = gsap
-    .timeline({ defaults })
-    .set("[data-tagged-copy]", { autoAlpha: 1 }, 0)
+  story
+    .set("[data-tagged-copy]", { autoAlpha: 1 }, "tagged-=0.12")
     .fromTo(
       taggedLockupLine,
       {
@@ -229,7 +229,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 1.1,
         ease: "power2.inOut",
       },
-      0,
+      "tagged-=0.12",
     )
     .to(
       receipt,
@@ -238,7 +238,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 1,
         ease: "sine.inOut",
       },
-      0.12,
+      "tagged",
     )
     .to(
       "[data-rounded] .story-line",
@@ -249,7 +249,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.out",
       },
-      0.15,
+      "tagged+=0.03",
     )
     .to(
       receiptExtension,
@@ -260,9 +260,9 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.88,
         ease: "power2.inOut",
       },
-      0.22,
+      "tagged+=0.1",
     )
-    .set("[data-rounded]", { autoAlpha: 0 }, 0.76)
+    .set("[data-rounded]", { autoAlpha: 0 }, "tagged+=0.64")
     .fromTo(
       taggedSupportingLines,
       { autoAlpha: 0, y: 22 },
@@ -273,7 +273,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      1.16,
+      "tagged+=1.04",
     )
     .to(
       taggedLockupLine,
@@ -283,7 +283,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.4,
         ease: "power2.in",
       },
-      1.76,
+      "tagged+=1.64",
     )
     .to(
       taggedSupportingLines,
@@ -294,9 +294,9 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.76,
+      "tagged+=1.64",
     )
-    .set("[data-tagged-copy]", { autoAlpha: 0 }, 2.24)
+    .set("[data-tagged-copy]", { autoAlpha: 0 }, "tagged+=2.12")
     .to(
       receipt,
       {
@@ -304,11 +304,10 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 1,
         ease: "sine.inOut",
       },
-      2.12,
+      "tagged+=2",
     );
 
-  const voidScene = gsap
-    .timeline({ defaults })
+  story
     .fromTo(
       "[data-header-lockup]",
       { autoAlpha: 0, y: 22 },
@@ -318,7 +317,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.46,
         ease: "power2.out",
       },
-      0.24,
+      "void+=0.24",
     )
     .fromTo(
       "[data-void-copy]",
@@ -329,7 +328,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.46,
         ease: "power2.out",
       },
-      0.28,
+      "void+=0.28",
     )
     .to(
       trackingId,
@@ -340,10 +339,18 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.52,
         ease: "power2.inOut",
       },
-      0.42,
+      "void+=0.42",
     )
-    .to("[data-receipt-amount]", { color: "#000", duration: 0.3 }, 0.5)
-    .to("[data-receipt-pulse]", { autoAlpha: 0, duration: 0.2 }, 0.5)
+    .to(
+      "[data-receipt-amount]",
+      { color: "#000", duration: 0.3 },
+      "void+=0.5",
+    )
+    .to(
+      "[data-receipt-pulse]",
+      { autoAlpha: 0, duration: 0.2 },
+      "void+=0.5",
+    )
     .to(
       "[data-void-copy] .story-line",
       {
@@ -353,14 +360,17 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      2.1,
+      "void+=2.1",
     )
-    .to([receipt, "[data-void-copy]"], { autoAlpha: 0 }, 2.1);
+    .to(
+      [receipt, "[data-void-copy]"],
+      { autoAlpha: 0 },
+      "void+=2.1",
+    );
 
-  const scanner = gsap
-    .timeline({ defaults })
-    .set("[data-scanner]", { autoAlpha: 1 }, 0.1)
-    .set(receiptQr, { opacity: 0 }, 0.1)
+  story
+    .set("[data-scanner]", { autoAlpha: 1 }, "scanner+=0.1")
+    .set(receiptQr, { opacity: 0 }, "scanner+=0.1")
     .fromTo(
       scannerQr,
       {
@@ -388,7 +398,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.9,
         ease: "power2.inOut",
       },
-      0.1,
+      "scanner+=0.1",
     )
     .fromTo(
       '[data-scanner-copy="scan"] .story-line',
@@ -400,9 +410,9 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.26,
+      "scanner+=0.26",
     )
-    .set(scannerBrackets, { autoAlpha: 1 }, 1)
+    .set(scannerBrackets, { autoAlpha: 1 }, "scanner+=1")
     .fromTo(
       '[data-scanner-copy="arrival"] .story-line',
       { autoAlpha: 0, y: 22 },
@@ -413,34 +423,38 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      1,
+      "scanner+=1",
     )
     .to(
       '[data-scanner-edge="top-left"]',
       { x: 12, y: 12, duration: 0.32, ease: "power2.inOut" },
-      1,
+      "scanner+=1",
     )
     .to(
       '[data-scanner-edge="bottom-left"]',
       { x: 12, y: -12, duration: 0.32, ease: "power2.inOut" },
-      1,
+      "scanner+=1",
     )
     .to(
       '[data-scanner-edge="top-right"]',
       { x: -12, y: 12, duration: 0.32, ease: "power2.inOut" },
-      1,
+      "scanner+=1",
     )
     .to(
       '[data-scanner-edge="bottom-right"]',
       { x: -12, y: -12, duration: 0.32, ease: "power2.inOut" },
-      1,
+      "scanner+=1",
     )
     .to(
       "[data-scanner-edge]",
       { x: 0, y: 0, duration: 0.44, ease: "power2.inOut" },
-      1.32,
+      "scanner+=1.32",
     )
-    .to("[data-scanner]", { autoAlpha: 0, scale: 0.94 }, 1.88)
+    .to(
+      "[data-scanner]",
+      { autoAlpha: 0, scale: 0.94 },
+      "scanner+=1.88",
+    )
     .to(
       "[data-scanner] .story-line",
       {
@@ -450,13 +464,16 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.88,
+      "scanner+=1.88",
     );
 
-  const tracking = gsap
-    .timeline({ defaults })
-    .to("[data-tracker]", { autoAlpha: 1 }, 0.26)
-    .set('[data-tracker-copy="tracking"]', { autoAlpha: 1 }, 0.28)
+  story
+    .to("[data-tracker]", { autoAlpha: 1 }, "tracking+=0.26")
+    .set(
+      '[data-tracker-copy="tracking"]',
+      { autoAlpha: 1 },
+      "tracking+=0.28",
+    )
     .fromTo(
       '[data-tracker-copy="tracking"] .story-line',
       { autoAlpha: 0, y: 22 },
@@ -467,9 +484,13 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.28,
+      "tracking+=0.28",
     )
-    .to('[data-tracker-copy="tracking"]', { autoAlpha: 0, y: -16 }, 1.1)
+    .to(
+      '[data-tracker-copy="tracking"]',
+      { autoAlpha: 0, y: -16 },
+      "tracking+=1.1",
+    )
     .to(
       '[data-tracker-copy="tracking"] .story-line',
       {
@@ -479,20 +500,51 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.1,
+      "tracking+=1.1",
     );
 
-  const confirmation = gsap
-    .timeline({ defaults })
-    .to('[data-dot-ring="collected"]', { autoAlpha: 0 }, 0.12)
-    .to('[data-dot-ring="audited"]', { autoAlpha: 1 }, 0.24)
-    .to("[data-tracking-line]", { scaleY: 0.5 }, 0.12)
-    .to('[data-tracking-step="audited"]', { color: "#44403c" }, 0.18)
-    .to('[data-status="collected-pending"]', { autoAlpha: 0 }, 0.08)
-    .to('[data-status="collected-verified"]', { autoAlpha: 1 }, 0.2)
-    .to('[data-status="audited-trustee"]', { autoAlpha: 0 }, 0.08)
-    .to('[data-status="audited-pending"]', { autoAlpha: 1 }, 0.2)
-    .set('[data-tracker-copy="confirmation"]', { autoAlpha: 1 }, 0.26)
+  story
+    .to(
+      '[data-dot-ring="collected"]',
+      { autoAlpha: 0 },
+      "confirmation+=0.12",
+    )
+    .to(
+      '[data-dot-ring="audited"]',
+      { autoAlpha: 1 },
+      "confirmation+=0.24",
+    )
+    .to("[data-tracking-line]", { scaleY: 0.5 }, "confirmation+=0.12")
+    .to(
+      '[data-tracking-step="audited"]',
+      { color: "#44403c" },
+      "confirmation+=0.18",
+    )
+    .to(
+      '[data-status="collected-pending"]',
+      { autoAlpha: 0 },
+      "confirmation+=0.08",
+    )
+    .to(
+      '[data-status="collected-verified"]',
+      { autoAlpha: 1 },
+      "confirmation+=0.2",
+    )
+    .to(
+      '[data-status="audited-trustee"]',
+      { autoAlpha: 0 },
+      "confirmation+=0.08",
+    )
+    .to(
+      '[data-status="audited-pending"]',
+      { autoAlpha: 1 },
+      "confirmation+=0.2",
+    )
+    .set(
+      '[data-tracker-copy="confirmation"]',
+      { autoAlpha: 1 },
+      "confirmation+=0.26",
+    )
     .fromTo(
       '[data-tracker-copy="confirmation"] .story-line',
       { autoAlpha: 0, y: 22 },
@@ -503,9 +555,13 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.26,
+      "confirmation+=0.26",
     )
-    .to('[data-tracker-copy="confirmation"]', { autoAlpha: 0, y: -16 }, 1.1)
+    .to(
+      '[data-tracker-copy="confirmation"]',
+      { autoAlpha: 0, y: -16 },
+      "confirmation+=1.1",
+    )
     .to(
       '[data-tracker-copy="confirmation"] .story-line',
       {
@@ -515,20 +571,51 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.1,
+      "confirmation+=1.1",
     );
 
-  const handoff = gsap
-    .timeline({ defaults })
-    .to('[data-dot-ring="audited"]', { autoAlpha: 0 }, 0.12)
-    .to('[data-dot-core="audited"]', { backgroundColor: "#1400ff" }, 0.12)
-    .to('[data-dot-ring="released"]', { autoAlpha: 1 }, 0.24)
-    .to("[data-tracking-line]", { scaleY: 1 }, 0.12)
-    .to('[data-status="audited-pending"]', { autoAlpha: 0 }, 0.08)
-    .to('[data-status="audited-verified"]', { autoAlpha: 1 }, 0.2)
-    .to('[data-status="released-charity"]', { autoAlpha: 0 }, 0.08)
-    .to('[data-status="released-pending"]', { autoAlpha: 1 }, 0.2)
-    .set('[data-tracker-copy="handoff"]', { autoAlpha: 1 }, 0.26)
+  story
+    .to(
+      '[data-dot-ring="audited"]',
+      { autoAlpha: 0 },
+      "handoff+=0.12",
+    )
+    .to(
+      '[data-dot-core="audited"]',
+      { backgroundColor: "#1400ff" },
+      "handoff+=0.12",
+    )
+    .to(
+      '[data-dot-ring="released"]',
+      { autoAlpha: 1 },
+      "handoff+=0.24",
+    )
+    .to("[data-tracking-line]", { scaleY: 1 }, "handoff+=0.12")
+    .to(
+      '[data-status="audited-pending"]',
+      { autoAlpha: 0 },
+      "handoff+=0.08",
+    )
+    .to(
+      '[data-status="audited-verified"]',
+      { autoAlpha: 1 },
+      "handoff+=0.2",
+    )
+    .to(
+      '[data-status="released-charity"]',
+      { autoAlpha: 0 },
+      "handoff+=0.08",
+    )
+    .to(
+      '[data-status="released-pending"]',
+      { autoAlpha: 1 },
+      "handoff+=0.2",
+    )
+    .set(
+      '[data-tracker-copy="handoff"]',
+      { autoAlpha: 1 },
+      "handoff+=0.26",
+    )
     .fromTo(
       '[data-tracker-copy="handoff"] .story-line',
       { autoAlpha: 0, y: 22 },
@@ -539,9 +626,13 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.26,
+      "handoff+=0.26",
     )
-    .to('[data-tracker-copy="handoff"]', { autoAlpha: 0, y: -16 }, 1.1)
+    .to(
+      '[data-tracker-copy="handoff"]',
+      { autoAlpha: 0, y: -16 },
+      "handoff+=1.1",
+    )
     .to(
       '[data-tracker-copy="handoff"] .story-line',
       {
@@ -551,12 +642,15 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.1,
+      "handoff+=1.1",
     );
 
-  const audit = gsap
-    .timeline({ defaults })
-    .set('[data-tracker-copy="audit"]', { autoAlpha: 1 }, 0.26)
+  story
+    .set(
+      '[data-tracker-copy="audit"]',
+      { autoAlpha: 1 },
+      "audit+=0.26",
+    )
     .fromTo(
       '[data-tracker-copy="audit"] .story-line',
       { autoAlpha: 0, y: 22 },
@@ -567,9 +661,13 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.26,
+      "audit+=0.26",
     )
-    .to('[data-tracker-copy="audit"]', { autoAlpha: 0, y: -16 }, 1.1)
+    .to(
+      '[data-tracker-copy="audit"]',
+      { autoAlpha: 0, y: -16 },
+      "audit+=1.1",
+    )
     .to(
       '[data-tracker-copy="audit"] .story-line',
       {
@@ -579,17 +677,40 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.1,
+      "audit+=1.1",
     );
 
-  const arrival = gsap
-    .timeline({ defaults })
-    .to('[data-dot-ring="released"]', { autoAlpha: 0 }, 0.12)
-    .to('[data-dot-core="released"]', { backgroundColor: "#1400ff" }, 0.12)
-    .to('[data-tracking-step="released"]', { color: "#44403c" }, 0.18)
-    .to('[data-status="released-pending"]', { autoAlpha: 0 }, 0.08)
-    .to('[data-status="released-verified"]', { autoAlpha: 1 }, 0.2)
-    .set('[data-tracker-copy="arrival"]', { autoAlpha: 1 }, 0.26)
+  story
+    .to(
+      '[data-dot-ring="released"]',
+      { autoAlpha: 0 },
+      "arrival+=0.12",
+    )
+    .to(
+      '[data-dot-core="released"]',
+      { backgroundColor: "#1400ff" },
+      "arrival+=0.12",
+    )
+    .to(
+      '[data-tracking-step="released"]',
+      { color: "#44403c" },
+      "arrival+=0.18",
+    )
+    .to(
+      '[data-status="released-pending"]',
+      { autoAlpha: 0 },
+      "arrival+=0.08",
+    )
+    .to(
+      '[data-status="released-verified"]',
+      { autoAlpha: 1 },
+      "arrival+=0.2",
+    )
+    .set(
+      '[data-tracker-copy="arrival"]',
+      { autoAlpha: 1 },
+      "arrival+=0.26",
+    )
     .fromTo(
       '[data-tracker-copy="arrival"] .story-line',
       { autoAlpha: 0, y: 22 },
@@ -600,12 +721,12 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.26,
+      "arrival+=0.26",
     )
     .to(
       ["[data-tracker]", '[data-tracker-copy="arrival"]'],
       { autoAlpha: 0, y: -16 },
-      1.08,
+      "arrival+=1.08",
     )
     .to(
       '[data-tracker-copy="arrival"] .story-line',
@@ -616,12 +737,11 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.08,
+      "arrival+=1.08",
     );
 
-  const progress = gsap
-    .timeline({ defaults })
-    .to("[data-progress]", { autoAlpha: 1 }, 0.24)
+  story
+    .to("[data-progress]", { autoAlpha: 1 }, "progress+=0.24")
     .fromTo(
       "[data-progress] .story-line",
       { autoAlpha: 0, y: 22 },
@@ -632,12 +752,12 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.24,
+      "progress+=0.24",
     )
     .to(
       ["[data-progress]", "[data-header-lockup]"],
       { autoAlpha: 0, y: -16 },
-      1.08,
+      "progress+=1.08",
     )
     .to(
       "[data-progress] .story-line",
@@ -648,12 +768,11 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.08,
+      "progress+=1.08",
     );
 
-  const contact = gsap
-    .timeline({ defaults })
-    .to("[data-contact]", { autoAlpha: 1 }, 0.24)
+  story
+    .to("[data-contact]", { autoAlpha: 1 }, "contact+=0.24")
     .fromTo(
       "[data-contact-copy] .story-line",
       { autoAlpha: 0, y: 22 },
@@ -664,9 +783,13 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.08,
         ease: "power2.out",
       },
-      0.24,
+      "contact+=0.24",
     )
-    .to("[data-contact-copy]", { autoAlpha: 0, y: -24 }, 1.08)
+    .to(
+      "[data-contact-copy]",
+      { autoAlpha: 0, y: -24 },
+      "contact+=1.08",
+    )
     .to(
       "[data-contact-copy] .story-line",
       {
@@ -676,120 +799,224 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.08,
+      "contact+=1.08",
     );
 
-  const footer = gsap
-    .timeline({ defaults })
-    .to("[data-footer-nav]", { y: () => -window.innerHeight * 0.42 }, 0.08)
-    .to("[data-footer-nav] a", { color: "#a8a29e" }, 0.08)
+  story
+    .to(
+      "[data-footer-nav]",
+      { y: () => -window.innerHeight * 0.42 },
+      "footer+=0.08",
+    )
+    .to(
+      "[data-footer-nav] a",
+      { color: "#a8a29e" },
+      "footer+=0.08",
+    )
     .to(
       ["[data-footer-nav] > :first-child", "[data-footer-nav] > :nth-child(2)"],
       { opacity: 1 },
-      0.08,
+      "footer+=0.08",
     )
-    .to("[data-footer-lockup]", { y: () => -window.innerHeight * 0.28 }, 0.08);
-
-  story
-    .add(intro, "cover")
-    .add(tagged, "tagged-=0.12")
-    .add(voidScene, "void")
-    .add(scanner, "scanner")
-    .add(tracking, "tracking")
-    .add(confirmation, "confirmation")
-    .add(handoff, "handoff")
-    .add(audit, "audit")
-    .add(arrival, "arrival")
-    .add(progress, "progress")
-    .add(contact, "contact")
-    .add(footer, "footer");
+    .to(
+      "[data-footer-lockup]",
+      { y: () => -window.innerHeight * 0.28 },
+      "footer+=0.08",
+    );
 
   focalSnapPositions.forEach(([label, position]) => {
     story.addLabel(label, position);
   });
 
-  const snapProgress = focalSnapPositions.map(
-    ([label]) => story.labels[label] / story.duration(),
-  );
+  const focalStopLabels = focalSnapPositions.map(([label]) => label);
+  const lastStopIndex = focalStopLabels.length - 1;
+  const interactiveSelector =
+    "a, button, input, textarea, select, [contenteditable='true']";
 
-  let currentSnapIndex = 0;
+  let settledIndex = 0;
+  let gestureOriginIndex = 0;
+  let gestureAdjacentIndex = 0;
+  let gestureTargetIndex = 0;
+  let gestureStepDirection: -1 | 0 | 1 = 0;
   let gestureActive = false;
-  let isAnimating = false;
+  let gestureStopped = true;
+  let transitionSettled = true;
+  let programmaticScroll = false;
+  let savedScroll = 0;
+  let transitionId = 0;
+  let refreshFrame = 0;
+  let destroyed = false;
+  let scrollTween: gsap.core.Tween | null = null;
+  let playheadTween: gsap.core.Tween | null = null;
 
-  const closestSnapIndex = (progress: number) =>
-    snapProgress.reduce(
-      (closestIndex, snap, index) =>
-        Math.abs(snap - progress) <
-        Math.abs(snapProgress[closestIndex] - progress)
-          ? index
-          : closestIndex,
-      0,
-    );
+  const stopScroll = (trigger: ScrollTrigger, index: number) =>
+    trigger.start +
+    (index / lastStopIndex) * (trigger.end - trigger.start);
 
-  const scrollTimeline = gsap
-    .timeline({
-      scrollTrigger: {
-        id: "story",
-        trigger: scrollArea,
-        start: "top top",
-        end: () =>
-          `+=${window.innerHeight * (blobFrames.length - 1)}`,
-        pin: stage,
-        scrub: true,
-        invalidateOnRefresh: true,
-        anticipatePin: 1,
-        onRefresh: (self) => {
-          currentSnapIndex = closestSnapIndex(self.progress);
-        },
-        onUpdate: (self) => {
-          if (!gestureActive && !isAnimating) {
-            currentSnapIndex = closestSnapIndex(self.progress);
-          }
-        },
-      },
-    })
-    .add(story);
+  const storyTrigger = ScrollTrigger.create({
+    id: "story",
+    trigger: scrollArea,
+    start: "top top",
+    end: () => `+=${window.innerHeight * lastStopIndex}`,
+    pin: stage,
+    invalidateOnRefresh: true,
+    anticipatePin: 1,
+    onRefresh: (self) => {
+      transitionId += 1;
+      scrollTween?.kill();
+      playheadTween?.kill();
+      scrollTween = null;
+      playheadTween = null;
 
-  const storyTrigger = scrollTimeline.scrollTrigger;
-  if (!storyTrigger) return;
+      const retainedIndex = gsap.utils.clamp(
+        0,
+        lastStopIndex,
+        gestureActive ? gestureTargetIndex : settledIndex,
+      );
 
-  const stepToSnap = (direction: -1 | 1) => {
-    if (gestureActive || isAnimating) return;
+      settledIndex = retainedIndex;
+      gestureOriginIndex = retainedIndex;
+      gestureAdjacentIndex = retainedIndex;
+      gestureTargetIndex = retainedIndex;
+      gestureStepDirection = 0;
+      gestureActive = false;
+      gestureStopped = true;
+      transitionSettled = true;
 
-    gestureActive = true;
-    const nextSnapIndex = gsap.utils.clamp(
-      0,
-      snapProgress.length - 1,
-      currentSnapIndex + direction,
-    );
+      story
+        .invalidate()
+        .pause()
+        .time(story.labels[focalStopLabels[retainedIndex]], true);
 
-    if (nextSnapIndex === currentSnapIndex) return;
+      savedScroll = stopScroll(self, retainedIndex);
+      programmaticScroll = true;
+      window.cancelAnimationFrame(refreshFrame);
+      refreshFrame = window.requestAnimationFrame(() => {
+        if (destroyed) return;
+        self.scroll(savedScroll);
+        programmaticScroll = false;
+      });
+    },
+  });
 
-    currentSnapIndex = nextSnapIndex;
-    isAnimating = true;
+  const finishGesture = () => {
+    if (!gestureActive || !gestureStopped || !transitionSettled) return;
 
-    gsap.to(window, {
-      scrollTo: {
-        y: Math.round(
-          storyTrigger.start +
-            snapProgress[currentSnapIndex] *
-              (storyTrigger.end - storyTrigger.start),
-        ),
-        autoKill: false,
-      },
-      duration: 0.8,
-      ease: "power2.inOut",
-      overwrite: true,
-      onComplete: () => {
-        isAnimating = false;
-      },
-      onInterrupt: () => {
-        isAnimating = false;
-      },
-    });
+    gestureActive = false;
+    gestureStepDirection = 0;
+    gestureOriginIndex = settledIndex;
+    gestureAdjacentIndex = settledIndex;
+    gestureTargetIndex = settledIndex;
   };
 
-  Observer.create({
+  const transitionTo = (targetIndex: number) => {
+    const targetScroll = stopScroll(storyTrigger, targetIndex);
+    const targetTime = story.labels[focalStopLabels[targetIndex]];
+    const segmentLength =
+      (storyTrigger.end - storyTrigger.start) / lastStopIndex;
+    const duration = gsap.utils.clamp(
+      0.18,
+      0.8,
+      (Math.abs(targetScroll - storyTrigger.scroll()) / segmentLength) * 0.8,
+    );
+    const activeTransitionId = ++transitionId;
+
+    transitionSettled = false;
+    programmaticScroll = true;
+    scrollTween?.kill();
+    playheadTween?.kill();
+
+    let scrollComplete =
+      Math.abs(targetScroll - storyTrigger.scroll()) < 0.5;
+    let playheadComplete = Math.abs(targetTime - story.time()) < 0.001;
+
+    const completeTransition = () => {
+      if (
+        activeTransitionId !== transitionId ||
+        !scrollComplete ||
+        !playheadComplete
+      )
+        return;
+
+      story.pause().time(targetTime, true);
+      storyTrigger.scroll(targetScroll);
+      savedScroll = targetScroll;
+      settledIndex = targetIndex;
+      transitionSettled = true;
+      programmaticScroll = false;
+      scrollTween = null;
+      playheadTween = null;
+      finishGesture();
+    };
+
+    if (!scrollComplete) {
+      scrollTween = gsap.to(window, {
+        scrollTo: { y: targetScroll, autoKill: false },
+        duration,
+        ease: "power2.inOut",
+        overwrite: true,
+        onComplete: () => {
+          scrollComplete = true;
+          completeTransition();
+        },
+      });
+    }
+
+    if (!playheadComplete) {
+      playheadTween = story.tweenTo(targetTime, {
+        duration,
+        ease: "power2.inOut",
+        overwrite: true,
+        onComplete: () => {
+          playheadComplete = true;
+          completeTransition();
+        },
+      });
+    }
+
+    completeTransition();
+  };
+
+  const handleIntent = (direction: -1 | 1, discrete = false) => {
+    if (destroyed) return;
+
+    if (!gestureActive) {
+      gestureActive = true;
+      gestureOriginIndex = settledIndex;
+      gestureStepDirection = direction;
+      gestureAdjacentIndex = gsap.utils.clamp(
+        0,
+        lastStopIndex,
+        settledIndex + direction,
+      );
+    }
+
+    gestureStopped = discrete;
+    const targetIndex =
+      direction === gestureStepDirection
+        ? gestureAdjacentIndex
+        : gestureOriginIndex;
+
+    if (targetIndex !== gestureTargetIndex) {
+      gestureTargetIndex = targetIndex;
+      transitionTo(targetIndex);
+    }
+
+    finishGesture();
+  };
+
+  const restoreScroll = () => {
+    if (
+      destroyed ||
+      programmaticScroll ||
+      Math.abs(storyTrigger.scroll() - savedScroll) < 0.5
+    )
+      return;
+
+    storyTrigger.scroll(savedScroll);
+  };
+
+  const observer = ScrollTrigger.observe({
     id: "story-steps",
     target: window,
     type: "wheel,touch,pointer",
@@ -799,16 +1026,64 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
     lockAxis: true,
     preventDefault: true,
     allowClicks: true,
-    ignore: "a, button, input, textarea, select",
-    ignoreCheck: () => {
-      const scroll = storyTrigger.scroll();
-      return scroll < storyTrigger.start || scroll > storyTrigger.end;
+    ignore: interactiveSelector,
+    onUp: () => handleIntent(1),
+    onDown: () => handleIntent(-1),
+    onPress: (self) => {
+      if (ScrollTrigger.isTouch) self.event.preventDefault();
     },
-    onUp: () => stepToSnap(1),
-    onDown: () => stepToSnap(-1),
-    onStopDelay: 0.15,
+    onStopDelay: 0.18,
     onStop: () => {
-      gestureActive = false;
+      gestureStopped = true;
+      finishGesture();
     },
   });
+
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (
+      event.repeat ||
+      !(event.target instanceof Element) ||
+      event.target.closest(interactiveSelector)
+    )
+      return;
+
+    let direction: -1 | 1 | null = null;
+
+    if (
+      event.code === "ArrowDown" ||
+      event.code === "ArrowRight" ||
+      event.code === "PageDown" ||
+      (event.code === "Space" && !event.shiftKey)
+    ) {
+      direction = 1;
+    } else if (
+      event.code === "ArrowUp" ||
+      event.code === "ArrowLeft" ||
+      event.code === "PageUp" ||
+      (event.code === "Space" && event.shiftKey)
+    ) {
+      direction = -1;
+    }
+
+    if (!direction) return;
+
+    event.preventDefault();
+    handleIntent(direction, true);
+  };
+
+  savedScroll = storyTrigger.scroll();
+  document.addEventListener("scroll", restoreScroll, { passive: false });
+  document.addEventListener("keydown", handleKeydown);
+
+  return () => {
+    destroyed = true;
+    transitionId += 1;
+    window.cancelAnimationFrame(refreshFrame);
+    document.removeEventListener("scroll", restoreScroll);
+    document.removeEventListener("keydown", handleKeydown);
+    observer.kill();
+    scrollTween?.kill();
+    playheadTween?.kill();
+    storyTrigger.kill();
+  };
 };

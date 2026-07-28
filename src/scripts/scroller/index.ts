@@ -18,6 +18,9 @@ document
     desktopMedia.add(
       "(min-width: 64rem) and (prefers-reduced-motion: no-preference)",
       () => {
+        let active = true;
+        let cleanupTimeline: (() => void) | undefined;
+
         const context = gsap.context(() => {
           gsap.utils
             .toArray<HTMLElement>("[data-animate-lines]", stage)
@@ -29,7 +32,7 @@ document
               });
             });
 
-          createTimeline(scrollArea, stage);
+          cleanupTimeline = createTimeline(scrollArea, stage);
 
           void document.fonts.ready
             .then(() =>
@@ -40,11 +43,15 @@ document
               ),
             )
             .then(() => {
-              ScrollTrigger.refresh();
+              if (active) ScrollTrigger.refresh();
             });
         }, stage);
 
-        return () => context.revert();
+        return () => {
+          active = false;
+          cleanupTimeline?.();
+          context.revert();
+        };
       },
     );
 
