@@ -36,13 +36,13 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 		class="m-0 overflow-x-clip bg-stone-200 font-brand text-stone-700 antialiased [text-rendering:geometricPrecision]"
 	>
 		<main>
-			<section class="relative w-full bg-stone-200" data-verify-scrolly>
+			<section class="relative w-full bg-stone-200" data-scroller>
 				<SrOnly contactEmail={contactEmail} contactHref={contactHref} />
 
-				<div class="relative min-h-dvh motion-reduce:hidden" data-verify-motion>
+				<div class="relative min-h-dvh motion-reduce:hidden" data-scroll-area>
 					<div
 						class="relative isolate h-dvh min-h-[42rem] w-full overflow-clip bg-stone-200 [contain:paint] [@media(max-height:44rem)]:lg:min-h-[38rem]"
-						data-verify-stage
+						data-stage
 					>
 						<img
 							class="pointer-events-none absolute -z-10 top-1/2 left-1/2 h-auto w-[clamp(40rem,62.72vw,60rem)] origin-center will-change-[transform,opacity]"
