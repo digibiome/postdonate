@@ -1,0 +1,46 @@
+---
+import Lockup from "../lockup.astro";
+
+interface Props {
+	contactHref: string;
+}
+
+const { contactHref } = Astro.props;
+---
+
+<div class="invisible absolute inset-0 opacity-0" data-contact>
+	<p
+		class="absolute top-4 left-6 w-[calc(100%-3rem)] font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
+		data-contact-copy
+		data-animate-lines
+		aria-hidden="true"
+	>
+		<Lockup class="text-[1em]" />
+		<span> pilot service</span>
+		<br />
+		launches in Malaysia in 2026. For a pre-launch
+		<br />
+		demonstration, please get in touch
+	</p>
+
+	<nav
+		class="absolute right-6 bottom-[1.85rem] left-6 grid grid-cols-3 items-baseline font-brand text-[clamp(3rem,1rem+3vw,4rem)] leading-[1.05] font-bold tracking-[-0.03em] text-stone-400"
+		data-footer-nav
+		aria-label="DonAid Verify footer"
+	>
+		<span class="opacity-20">Legal</span>
+		<span class="text-center opacity-50">Benefits</span>
+		<a
+			class="justify-self-end text-verify-blue no-underline [-webkit-tap-highlight-color:transparent] hover:text-verify-blue! hover:underline hover:decoration-[0.08em] hover:underline-offset-[0.13em] focus-visible:rounded-sm focus-visible:text-verify-blue! focus-visible:underline focus-visible:decoration-[0.08em] focus-visible:underline-offset-[0.13em] focus-visible:outline-[0.15rem] focus-visible:outline-verify-blue focus-visible:outline-offset-[0.3rem]"
+			href={contactHref}>Contact us</a
+		>
+	</nav>
+
+	<div
+		class="absolute top-[102%] left-6 whitespace-nowrap"
+		data-final-lockup
+		aria-hidden="true"
+	>
+		<Lockup size="footer" />
+	</div>
+</div>
