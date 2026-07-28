@@ -1,23 +1,6 @@
 import { blobFrames } from "./blob";
 import { gsap, ScrollTrigger } from "./gsap";
 
-const focalSnapPositions = [
-  ["snap-cover", "cover"],
-  ["snap-rounded-copy", "cover+=1.58"],
-  ["snap-rounded-question", "cover+=2.3"],
-  ["snap-tagged-copy", "tagged+=1.52"],
-  ["snap-void", "void+=0.94"],
-  ["snap-scanner-recognition", "scanner+=1.76"],
-  ["snap-tracking", "tracking+=0.98"],
-  ["snap-confirmation", "confirmation+=0.96"],
-  ["snap-handoff", "handoff+=0.96"],
-  ["snap-audit", "audit+=0.83"],
-  ["snap-arrival", "arrival+=0.83"],
-  ["snap-progress", "progress+=0.96"],
-  ["snap-contact", "contact+=0.96"],
-  ["snap-footer", "end"],
-] as const;
-
 export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
   const blob = stage.querySelector<HTMLElement>("[data-blob]");
   const receipt = stage.querySelector<HTMLElement>("[data-receipt]");
@@ -122,9 +105,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
   });
 
   const defaults = { duration: 0.72, ease: "power2.inOut" };
-  const story = gsap
-    .timeline({ defaults, paused: true })
-    .addLabel("cover", 0);
+  const story = gsap.timeline({ defaults }).addLabel("cover", 0);
 
   blobFrames.slice(1).forEach((frame, index) => {
     story
@@ -824,266 +805,17 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
       "footer+=0.08",
     );
 
-  focalSnapPositions.forEach(([label, position]) => {
-    story.addLabel(label, position);
-  });
-
-  const focalStopLabels = focalSnapPositions.map(([label]) => label);
-  const lastStopIndex = focalStopLabels.length - 1;
-  const interactiveSelector =
-    "a, button, input, textarea, select, [contenteditable='true']";
-
-  let settledIndex = 0;
-  let gestureOriginIndex = 0;
-  let gestureAdjacentIndex = 0;
-  let gestureTargetIndex = 0;
-  let gestureStepDirection: -1 | 0 | 1 = 0;
-  let gestureActive = false;
-  let gestureStopped = true;
-  let transitionSettled = true;
-  let programmaticScroll = false;
-  let savedScroll = 0;
-  let transitionId = 0;
-  let refreshFrame = 0;
-  let destroyed = false;
-  let scrollTween: gsap.core.Tween | null = null;
-  let playheadTween: gsap.core.Tween | null = null;
-
-  const stopScroll = (trigger: ScrollTrigger, index: number) =>
-    trigger.start +
-    (index / lastStopIndex) * (trigger.end - trigger.start);
-
   const storyTrigger = ScrollTrigger.create({
+    animation: story,
     id: "story",
     trigger: scrollArea,
     start: "top top",
-    end: () => `+=${window.innerHeight * lastStopIndex}`,
+    end: () => `+=${window.innerHeight * blobFrames.length}`,
     pin: stage,
+    scrub: 0.5,
     invalidateOnRefresh: true,
     anticipatePin: 1,
-    onRefresh: (self) => {
-      transitionId += 1;
-      scrollTween?.kill();
-      playheadTween?.kill();
-      scrollTween = null;
-      playheadTween = null;
-
-      const retainedIndex = gsap.utils.clamp(
-        0,
-        lastStopIndex,
-        gestureActive ? gestureTargetIndex : settledIndex,
-      );
-
-      settledIndex = retainedIndex;
-      gestureOriginIndex = retainedIndex;
-      gestureAdjacentIndex = retainedIndex;
-      gestureTargetIndex = retainedIndex;
-      gestureStepDirection = 0;
-      gestureActive = false;
-      gestureStopped = true;
-      transitionSettled = true;
-
-      story
-        .invalidate()
-        .pause()
-        .time(story.labels[focalStopLabels[retainedIndex]], true);
-
-      savedScroll = stopScroll(self, retainedIndex);
-      programmaticScroll = true;
-      window.cancelAnimationFrame(refreshFrame);
-      refreshFrame = window.requestAnimationFrame(() => {
-        if (destroyed) return;
-        self.scroll(savedScroll);
-        programmaticScroll = false;
-      });
-    },
   });
 
-  const finishGesture = () => {
-    if (!gestureActive || !gestureStopped || !transitionSettled) return;
-
-    gestureActive = false;
-    gestureStepDirection = 0;
-    gestureOriginIndex = settledIndex;
-    gestureAdjacentIndex = settledIndex;
-    gestureTargetIndex = settledIndex;
-  };
-
-  const transitionTo = (targetIndex: number) => {
-    const targetScroll = stopScroll(storyTrigger, targetIndex);
-    const targetTime = story.labels[focalStopLabels[targetIndex]];
-    const segmentLength =
-      (storyTrigger.end - storyTrigger.start) / lastStopIndex;
-    const duration = gsap.utils.clamp(
-      0.18,
-      0.8,
-      (Math.abs(targetScroll - storyTrigger.scroll()) / segmentLength) * 0.8,
-    );
-    const activeTransitionId = ++transitionId;
-
-    transitionSettled = false;
-    programmaticScroll = true;
-    scrollTween?.kill();
-    playheadTween?.kill();
-
-    let scrollComplete =
-      Math.abs(targetScroll - storyTrigger.scroll()) < 0.5;
-    let playheadComplete = Math.abs(targetTime - story.time()) < 0.001;
-
-    const completeTransition = () => {
-      if (
-        activeTransitionId !== transitionId ||
-        !scrollComplete ||
-        !playheadComplete
-      )
-        return;
-
-      story.pause().time(targetTime, true);
-      storyTrigger.scroll(targetScroll);
-      savedScroll = targetScroll;
-      settledIndex = targetIndex;
-      transitionSettled = true;
-      programmaticScroll = false;
-      scrollTween = null;
-      playheadTween = null;
-      finishGesture();
-    };
-
-    if (!scrollComplete) {
-      scrollTween = gsap.to(window, {
-        scrollTo: { y: targetScroll, autoKill: false },
-        duration,
-        ease: "power2.inOut",
-        overwrite: true,
-        onComplete: () => {
-          scrollComplete = true;
-          completeTransition();
-        },
-      });
-    }
-
-    if (!playheadComplete) {
-      playheadTween = story.tweenTo(targetTime, {
-        duration,
-        ease: "power2.inOut",
-        overwrite: true,
-        onComplete: () => {
-          playheadComplete = true;
-          completeTransition();
-        },
-      });
-    }
-
-    completeTransition();
-  };
-
-  const handleIntent = (direction: -1 | 1, discrete = false) => {
-    if (destroyed) return;
-
-    if (!gestureActive) {
-      gestureActive = true;
-      gestureOriginIndex = settledIndex;
-      gestureStepDirection = direction;
-      gestureAdjacentIndex = gsap.utils.clamp(
-        0,
-        lastStopIndex,
-        settledIndex + direction,
-      );
-    }
-
-    gestureStopped = discrete;
-    const targetIndex =
-      direction === gestureStepDirection
-        ? gestureAdjacentIndex
-        : gestureOriginIndex;
-
-    if (targetIndex !== gestureTargetIndex) {
-      gestureTargetIndex = targetIndex;
-      transitionTo(targetIndex);
-    }
-
-    finishGesture();
-  };
-
-  const restoreScroll = () => {
-    if (
-      destroyed ||
-      programmaticScroll ||
-      Math.abs(storyTrigger.scroll() - savedScroll) < 0.5
-    )
-      return;
-
-    storyTrigger.scroll(savedScroll);
-  };
-
-  const observer = ScrollTrigger.observe({
-    id: "story-steps",
-    target: window,
-    type: "wheel,touch,pointer",
-    wheelSpeed: -1,
-    tolerance: 10,
-    dragMinimum: 10,
-    lockAxis: true,
-    preventDefault: true,
-    allowClicks: true,
-    ignore: interactiveSelector,
-    onUp: () => handleIntent(1),
-    onDown: () => handleIntent(-1),
-    onPress: (self) => {
-      if (ScrollTrigger.isTouch) self.event.preventDefault();
-    },
-    onStopDelay: 0.18,
-    onStop: () => {
-      gestureStopped = true;
-      finishGesture();
-    },
-  });
-
-  const handleKeydown = (event: KeyboardEvent) => {
-    if (
-      event.repeat ||
-      !(event.target instanceof Element) ||
-      event.target.closest(interactiveSelector)
-    )
-      return;
-
-    let direction: -1 | 1 | null = null;
-
-    if (
-      event.code === "ArrowDown" ||
-      event.code === "ArrowRight" ||
-      event.code === "PageDown" ||
-      (event.code === "Space" && !event.shiftKey)
-    ) {
-      direction = 1;
-    } else if (
-      event.code === "ArrowUp" ||
-      event.code === "ArrowLeft" ||
-      event.code === "PageUp" ||
-      (event.code === "Space" && event.shiftKey)
-    ) {
-      direction = -1;
-    }
-
-    if (!direction) return;
-
-    event.preventDefault();
-    handleIntent(direction, true);
-  };
-
-  savedScroll = storyTrigger.scroll();
-  document.addEventListener("scroll", restoreScroll, { passive: false });
-  document.addEventListener("keydown", handleKeydown);
-
-  return () => {
-    destroyed = true;
-    transitionId += 1;
-    window.cancelAnimationFrame(refreshFrame);
-    document.removeEventListener("scroll", restoreScroll);
-    document.removeEventListener("keydown", handleKeydown);
-    observer.kill();
-    scrollTween?.kill();
-    playheadTween?.kill();
-    storyTrigger.kill();
-  };
+  return () => storyTrigger.kill();
 };
