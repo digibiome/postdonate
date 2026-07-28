@@ -1,5 +1,22 @@
 import { blobFrames } from "./blob";
-import { gsap } from "./gsap";
+import { gsap, Observer } from "./gsap";
+
+const focalSnapPositions = [
+  ["snap-cover", "cover"],
+  ["snap-rounded-copy", "cover+=1.58"],
+  ["snap-rounded-question", "cover+=2.3"],
+  ["snap-tagged-copy", "tagged+=1.52"],
+  ["snap-void", "void+=0.94"],
+  ["snap-scanner-recognition", "scanner+=1.76"],
+  ["snap-tracking", "tracking+=0.98"],
+  ["snap-confirmation", "confirmation+=0.96"],
+  ["snap-handoff", "handoff+=0.96"],
+  ["snap-audit", "audit+=0.83"],
+  ["snap-arrival", "arrival+=0.83"],
+  ["snap-progress", "progress+=0.96"],
+  ["snap-contact", "contact+=0.96"],
+  ["snap-footer", "end"],
+] as const;
 
 export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
   const blob = stage.querySelector<HTMLElement>("[data-blob]");
@@ -266,7 +283,7 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         duration: 0.4,
         ease: "power2.in",
       },
-      1.24,
+      1.76,
     )
     .to(
       taggedSupportingLines,
@@ -277,9 +294,9 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
         stagger: 0.07,
         ease: "power2.in",
       },
-      1.24,
+      1.76,
     )
-    .set("[data-tagged-copy]", { autoAlpha: 0 }, 1.72)
+    .set("[data-tagged-copy]", { autoAlpha: 0 }, 2.24)
     .to(
       receipt,
       {
@@ -687,18 +704,111 @@ export const createTimeline = (scrollArea: HTMLElement, stage: HTMLElement) => {
     .add(contact, "contact")
     .add(footer, "footer");
 
-  gsap
+  focalSnapPositions.forEach(([label, position]) => {
+    story.addLabel(label, position);
+  });
+
+  const snapProgress = focalSnapPositions.map(
+    ([label]) => story.labels[label] / story.duration(),
+  );
+
+  let currentSnapIndex = 0;
+  let gestureActive = false;
+  let isAnimating = false;
+
+  const closestSnapIndex = (progress: number) =>
+    snapProgress.reduce(
+      (closestIndex, snap, index) =>
+        Math.abs(snap - progress) <
+        Math.abs(snapProgress[closestIndex] - progress)
+          ? index
+          : closestIndex,
+      0,
+    );
+
+  const scrollTimeline = gsap
     .timeline({
       scrollTrigger: {
         id: "story",
         trigger: scrollArea,
         start: "top top",
-        end: () => `+=${window.innerHeight * story.duration()}`,
+        end: () =>
+          `+=${window.innerHeight * (blobFrames.length - 1)}`,
         pin: stage,
-        scrub: 0.5,
+        scrub: true,
         invalidateOnRefresh: true,
         anticipatePin: 1,
+        onRefresh: (self) => {
+          currentSnapIndex = closestSnapIndex(self.progress);
+        },
+        onUpdate: (self) => {
+          if (!gestureActive && !isAnimating) {
+            currentSnapIndex = closestSnapIndex(self.progress);
+          }
+        },
       },
     })
     .add(story);
+
+  const storyTrigger = scrollTimeline.scrollTrigger;
+  if (!storyTrigger) return;
+
+  const stepToSnap = (direction: -1 | 1) => {
+    if (gestureActive || isAnimating) return;
+
+    gestureActive = true;
+    const nextSnapIndex = gsap.utils.clamp(
+      0,
+      snapProgress.length - 1,
+      currentSnapIndex + direction,
+    );
+
+    if (nextSnapIndex === currentSnapIndex) return;
+
+    currentSnapIndex = nextSnapIndex;
+    isAnimating = true;
+
+    gsap.to(window, {
+      scrollTo: {
+        y: Math.round(
+          storyTrigger.start +
+            snapProgress[currentSnapIndex] *
+              (storyTrigger.end - storyTrigger.start),
+        ),
+        autoKill: false,
+      },
+      duration: 0.8,
+      ease: "power2.inOut",
+      overwrite: true,
+      onComplete: () => {
+        isAnimating = false;
+      },
+      onInterrupt: () => {
+        isAnimating = false;
+      },
+    });
+  };
+
+  Observer.create({
+    id: "story-steps",
+    target: window,
+    type: "wheel,touch,pointer",
+    wheelSpeed: -1,
+    tolerance: 10,
+    dragMinimum: 10,
+    lockAxis: true,
+    preventDefault: true,
+    allowClicks: true,
+    ignore: "a, button, input, textarea, select",
+    ignoreCheck: () => {
+      const scroll = storyTrigger.scroll();
+      return scroll < storyTrigger.start || scroll > storyTrigger.end;
+    },
+    onUp: () => stepToSnap(1),
+    onDown: () => stepToSnap(-1),
+    onStopDelay: 0.15,
+    onStop: () => {
+      gestureActive = false;
+    },
+  });
 };
