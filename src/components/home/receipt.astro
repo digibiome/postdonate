@@ -60,12 +60,12 @@ const { tagged = false } = Astro.props;
 			</div>
 			<div
 				class="grid grid-cols-[auto_3rem] gap-3 text-right text-verify-blue"
-				data-receipt-donation
+				data-receipt-amount
 			>
 				<span class="inline-flex items-center gap-[0.35em]">
 					<span
 						class="size-[0.68em] flex-none animate-donation-pulse rounded-full bg-verify-blue motion-reduce:animate-none"
-						data-donation-pulse
+						data-receipt-pulse
 						aria-hidden="true"
 					></span>
 					Donation
@@ -94,7 +94,7 @@ const { tagged = false } = Astro.props;
 				/>
 				<div
 					class="grid w-full place-items-center overflow-hidden pt-3 pb-4 will-change-[height]"
-					data-tracking-id-reveal
+					data-tracking-id
 				>
 					<code class="font-receipt text-[0.7rem] leading-[1.1] font-normal text-verify-blue">
 						KUL-TLF-BOOKS-MCG-MUT-1-
