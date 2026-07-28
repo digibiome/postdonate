@@ -8,6 +8,11 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Naming
+
+- Use PascalCase for component identifiers.
+- Use kebab-case for component filenames.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
