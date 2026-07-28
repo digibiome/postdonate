@@ -31,8 +31,23 @@ const afterIntro = (position: number) =>
   (position >= 3 ? VOID_SEQUENCE_EXTRA : 0) +
   (position >= 4 ? SCANNER_SEQUENCE_EXTRA : 0);
 
+type StoryFrameLabel =
+  | "cover"
+  | "tagged"
+  | "void"
+  | "scanner"
+  | "tracking"
+  | "confirmation"
+  | "handoff"
+  | "audit"
+  | "arrival"
+  | "progress"
+  | "contact"
+  | "footer"
+  | "end";
+
 interface BlobFrame {
-  label: `frame-${string}`;
+  label: StoryFrameLabel;
   x: number;
   y: number;
   rotation: number;
@@ -40,19 +55,73 @@ interface BlobFrame {
 }
 
 const storyFrames: BlobFrame[] = [
-  { label: "frame-01", x: -340, y: 200, rotation: 90, scale: 0.74 },
-  { label: "frame-02", x: -285, y: 45, rotation: 86, scale: 0.76 },
-  { label: "frame-03", x: 405, y: 245, rotation: 80, scale: 0.76 },
-  { label: "frame-04", x: -215, y: 125, rotation: 72, scale: 0.78 },
-  { label: "frame-05", x: 0, y: 315, rotation: 90, scale: 0.75 },
-  { label: "frame-06", x: -355, y: -315, rotation: 88, scale: 0.76 },
-  { label: "frame-07", x: -260, y: -110, rotation: 82, scale: 0.76 },
-  { label: "frame-08", x: -70, y: -25, rotation: 74, scale: 0.78 },
-  { label: "frame-09", x: -330, y: 250, rotation: 84, scale: 0.78 },
-  { label: "frame-10", x: 185, y: 275, rotation: 92, scale: 0.76 },
-  { label: "frame-11", x: 150, y: -20, rotation: 90, scale: 0.68 },
-  { label: "frame-12", x: 160, y: 175, rotation: 90, scale: 0.58 },
-  { label: "frame-13", x: -200, y: -250, rotation: 90, scale: 0.58 },
+  { label: "cover", x: -340, y: 200, rotation: 90, scale: 0.74 },
+  {
+    label: "tagged",
+    x: -285,
+    y: 45,
+    rotation: 86,
+    scale: 0.76,
+  },
+  {
+    label: "void",
+    x: 405,
+    y: 245,
+    rotation: 80,
+    scale: 0.76,
+  },
+  {
+    label: "scanner",
+    x: -215,
+    y: 125,
+    rotation: 72,
+    scale: 0.78,
+  },
+  { label: "tracking", x: 0, y: 315, rotation: 90, scale: 0.75 },
+  {
+    label: "confirmation",
+    x: -355,
+    y: -315,
+    rotation: 88,
+    scale: 0.76,
+  },
+  {
+    label: "handoff",
+    x: -260,
+    y: -110,
+    rotation: 82,
+    scale: 0.76,
+  },
+  {
+    label: "audit",
+    x: -70,
+    y: -25,
+    rotation: 74,
+    scale: 0.78,
+  },
+  {
+    label: "arrival",
+    x: -330,
+    y: 250,
+    rotation: 84,
+    scale: 0.78,
+  },
+  {
+    label: "progress",
+    x: 185,
+    y: 275,
+    rotation: 92,
+    scale: 0.76,
+  },
+  {
+    label: "contact",
+    x: 150,
+    y: -20,
+    rotation: 90,
+    scale: 0.68,
+  },
+  { label: "footer", x: 160, y: 175, rotation: 90, scale: 0.58 },
+  { label: "end", x: -200, y: -250, rotation: 90, scale: 0.58 },
 ];
 
 const selectAll = (root: Element, selector: string) =>

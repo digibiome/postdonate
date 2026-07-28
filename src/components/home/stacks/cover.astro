@@ -1,0 +1,36 @@
+---
+import Lockup from "../lockup.astro";
+import Receipt from "../receipt.astro";
+---
+
+<div
+	class="absolute inset-0 font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal tracking-[-0.01em]"
+	data-cover
+	aria-hidden="true"
+>
+	<h1
+		class="absolute top-4 left-6 w-[min(75.5vw,64rem)]"
+		data-cover-headline
+		data-animate-lines
+	>
+		<Lockup size="cover" />
+		<span> is a global audit trail for</span>
+		<br />
+		<span>for low denomination donations to charity</span>
+	</h1>
+	<p
+		class="absolute top-[49%] left-1/2 -translate-x-1/2 whitespace-nowrap"
+		data-cover-imagine
+		data-animate-lines
+	>
+		Imagine this:
+	</p>
+</div>
+
+<div
+	class="absolute top-0 left-1/2 z-2 w-[clamp(18rem,26.35vw,25.5rem)] origin-center will-change-transform [@media(max-height:44rem)]:lg:origin-top"
+	data-story-receipt
+	aria-hidden="true"
+>
+	<Receipt tagged />
+</div>

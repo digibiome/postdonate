@@ -1,6 +1,24 @@
 ---
-import VerifyScrolly from "../components/VerifyScrolly.astro";
+import Lockup from "../components/home/lockup.astro";
+import Notification from "../components/home/notification.astro";
+import Receipt from "../components/home/receipt.astro";
+import Steps from "../components/home/steps.astro";
+import Arrival from "../components/home/stacks/arrival.astro";
+import Audit from "../components/home/stacks/audit.astro";
+import Confirmation from "../components/home/stacks/confirmation.astro";
+import Contact from "../components/home/stacks/contact.astro";
+import Cover from "../components/home/stacks/cover.astro";
+import Handoff from "../components/home/stacks/handoff.astro";
+import Progress from "../components/home/stacks/progress.astro";
+import Rounded from "../components/home/stacks/rounded.astro";
+import Scanner from "../components/home/stacks/scanner.astro";
+import Tagged from "../components/home/stacks/tagged.astro";
+import Tracking from "../components/home/stacks/tracking.astro";
+import Void from "../components/home/stacks/void.astro";
 import "../styles/global.css";
+
+const contactEmail = "donaid@firas.works";
+const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid Verify pre-launch demonstration")}`;
 ---
 
 <html lang="en" class="scheme-light bg-stone-200">
@@ -20,7 +38,117 @@ import "../styles/global.css";
 		class="m-0 overflow-x-clip bg-stone-200 font-brand text-stone-700 antialiased [text-rendering:geometricPrecision]"
 	>
 		<main>
-			<VerifyScrolly />
+			<section class="relative w-full bg-stone-200" data-verify-scrolly>
+				<ol class="sr-only">
+					<li>
+						DonAid Verify is a global audit trail for low denomination donations
+						to charity.
+					</li>
+					<li>You have rounded up your order for a charity donation.</li>
+					<li>DonAid Verify tags every donation to be trackable.</li>
+					<li>The donation is no longer lost in the void.</li>
+					<li>Scan the QR code to see the money arrive.</li>
+					<li>Track the donation like a parcel.</li>
+					<li>
+						The donation is counted and confirmed by the campaign partner.
+					</li>
+					<li>
+						The campaign partner hands the money to an independent trustee.
+					</li>
+					<li>The trustee audits the numbers.</li>
+					<li>The donation reaches the charity.</li>
+					<li>You can also be notified of the progress.</li>
+					<li>
+						<a href={contactHref}>Contact DonAid Verify at {contactEmail}</a>
+					</li>
+				</ol>
+
+				<div class="relative min-h-dvh motion-reduce:hidden" data-verify-motion>
+					<div
+						class="relative isolate h-dvh min-h-[42rem] w-full overflow-clip bg-stone-200 [contain:paint] [@media(max-height:44rem)]:lg:min-h-[38rem]"
+						data-verify-stage
+					>
+						<img
+							class="pointer-events-none absolute -z-10 top-1/2 left-1/2 h-auto w-[clamp(40rem,62.72vw,60rem)] origin-center will-change-[transform,opacity]"
+							data-blob
+							src="/assets/verify/blob.svg"
+							alt=""
+							aria-hidden="true"
+						/>
+
+						<Cover />
+						<Rounded />
+						<Tagged />
+						<Void />
+						<Scanner />
+						<Tracking />
+						<Confirmation />
+						<Handoff />
+						<Audit />
+						<Arrival />
+						<Progress />
+						<Contact contactHref={contactHref} />
+					</div>
+				</div>
+
+				<div
+					class="mx-auto hidden max-w-6xl px-8 pt-16 pb-24 motion-reduce:block"
+				>
+					<section class="grid gap-8 border-b border-stone-300 py-16">
+						<Lockup />
+						<h2
+							class="max-w-3xl font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal"
+						>
+							Every donation is tagged and trackable
+						</h2>
+						<div class="w-[min(100%,22.5rem)]">
+							<Receipt tagged />
+						</div>
+					</section>
+					<section class="grid gap-8 border-b border-stone-300 py-16">
+						<h2
+							class="max-w-3xl font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal"
+						>
+							Track the donation like a parcel
+						</h2>
+						<div
+							class="w-[min(100%,30rem)] [&_[data-dot-core]]:bg-verify-blue [&_[data-status]]:invisible [&_[data-status]]:opacity-0 [&_[data-tracking-line]]:scale-y-100 [&_[data-tracking-step]]:text-stone-700 [&_[data-verified-status]]:visible [&_[data-verified-status]]:opacity-100"
+						>
+							<Steps />
+						</div>
+						<p
+							class="max-w-3xl font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal"
+						>
+							The campaign partner confirms the donation, an independent trustee
+							audits the numbers, and the money is released to the charity.
+						</p>
+					</section>
+					<section class="grid gap-8 border-b border-stone-300 py-16">
+						<h2
+							class="max-w-3xl font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal"
+						>
+							You can also be notified of the progress
+						</h2>
+						<Notification />
+					</section>
+					<section class="grid gap-8 border-b border-stone-300 py-16">
+						<Lockup />
+						<h2
+							class="max-w-3xl font-narrative text-[clamp(2.5rem,1.5rem+1.75vw,3rem)] leading-[1.35] font-normal"
+						>
+							DonAid Verify pilot service launches in Malaysia in 2026.
+						</h2>
+						<a
+							class="w-fit text-2xl font-bold text-verify-blue no-underline [-webkit-tap-highlight-color:transparent] hover:text-verify-blue! hover:underline hover:decoration-[0.08em] hover:underline-offset-[0.13em] focus-visible:rounded-sm focus-visible:text-verify-blue! focus-visible:underline focus-visible:decoration-[0.08em] focus-visible:underline-offset-[0.13em] focus-visible:outline-[0.15rem] focus-visible:outline-verify-blue focus-visible:outline-offset-[0.3rem]"
+							href={contactHref}>Contact us</a
+						>
+					</section>
+				</div>
+			</section>
 		</main>
+
+		<script>
+			import "../scripts/scroller";
+		</script>
 	</body>
 </html>
