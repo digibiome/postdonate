@@ -1,0 +1,28 @@
+---
+interface Props {
+	contactEmail: string;
+	contactHref: string;
+}
+
+const { contactEmail, contactHref } = Astro.props;
+---
+
+<ol class="sr-only">
+	<li>
+		DonAid Verify is a global audit trail for low denomination donations to
+		charity.
+	</li>
+	<li>You have rounded up your order for a charity donation.</li>
+	<li>DonAid Verify tags every donation to be trackable.</li>
+	<li>The donation is no longer lost in the void.</li>
+	<li>Scan the QR code to see the money arrive.</li>
+	<li>Track the donation like a parcel.</li>
+	<li>The donation is counted and confirmed by the campaign partner.</li>
+	<li>The campaign partner hands the money to an independent trustee.</li>
+	<li>The trustee audits the numbers.</li>
+	<li>The donation reaches the charity.</li>
+	<li>You can also be notified of the progress.</li>
+	<li>
+		<a href={contactHref}>Contact DonAid Verify at {contactEmail}</a>
+	</li>
+</ol>
