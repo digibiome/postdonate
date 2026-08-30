@@ -1,18 +1,4 @@
 ---
-import ReducedMotion from "../components/home/reduced-motion.astro";
-import SrOnly from "../components/home/sr-only.astro";
-import Arrival from "../components/home/stacks/arrival.astro";
-import Audit from "../components/home/stacks/audit.astro";
-import Confirmation from "../components/home/stacks/confirmation.astro";
-import Contact from "../components/home/stacks/contact.astro";
-import Cover from "../components/home/stacks/cover.astro";
-import Handoff from "../components/home/stacks/handoff.astro";
-import Progress from "../components/home/stacks/progress.astro";
-import Rounded from "../components/home/stacks/rounded.astro";
-import Scanner from "../components/home/stacks/scanner.astro";
-import Tagged from "../components/home/stacks/tagged.astro";
-import Tracking from "../components/home/stacks/tracking.astro";
-import Void from "../components/home/stacks/void.astro";
 import "../styles/global.css";
 
 const contactEmail = "donaid@firas.works";
@@ -33,46 +19,9 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 		<title>DonAid Verify — Track every donation</title>
 	</head>
 	<body
-		class="m-0 overflow-x-clip bg-stone-200 font-brand text-stone-700 antialiased [text-rendering:geometricPrecision]"
 	>
 		<main>
-			<section class="relative w-full bg-stone-200" data-scroller>
-				<SrOnly contactEmail={contactEmail} contactHref={contactHref} />
-
-				<div class="relative min-h-dvh motion-reduce:hidden" data-scroll-area>
-					<div
-						class="relative isolate h-dvh min-h-[42rem] w-full overflow-clip bg-stone-200 [contain:paint] [@media(max-height:44rem)]:lg:min-h-[38rem]"
-						data-stage
-					>
-						<img
-							class="pointer-events-none absolute -z-10 top-1/2 left-1/2 h-auto w-[clamp(40rem,62.72vw,60rem)] origin-center will-change-[transform,opacity]"
-							data-blob
-							src="/assets/verify/blob.svg"
-							alt=""
-							aria-hidden="true"
-						/>
-
-						<Cover />
-						<Rounded />
-						<Tagged />
-						<Void />
-						<Scanner />
-						<Tracking />
-						<Confirmation />
-						<Handoff />
-						<Audit />
-						<Arrival />
-						<Progress />
-						<Contact contactHref={contactHref} />
-					</div>
-				</div>
-
-				<ReducedMotion contactHref={contactHref} />
-			</section>
+			Hi
 		</main>
-
-		<script>
-			import "../scripts/scroller";
-		</script>
 	</body>
 </html>
