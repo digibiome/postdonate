@@ -3,9 +3,9 @@ import Figureceipt from "../components/figureceipt.astro";
 ---
 
 <section id="receiptory" class="text-center">
-    <div id="receiptory-1" class="min-h-svh flex flex-col">
+    <div id="receiptory-1" class="min-h-svh relative flex flex-col">
         <h2 class="sr-only">What is DonAid Verify</h2>
-        <p class="px-3 py-4">
+        <p class="px-3 py-4 relative z-[1]">
             <span
                 class="block pt-3 pb-2 sm:inline font-brand text-verify-blue font-bold"
                 >DonAid Verify
@@ -14,7 +14,7 @@ import Figureceipt from "../components/figureceipt.astro";
             />low denomination donations to charity
         </p>
         <p
-            class="font-narrative text-3xl px-3 py-4 grow inline-grid place-items-center-safe"
+            class="font-narrative text-3xl px-3 py-4 absolute top-1/2 left-0 right-0 -translate-y-1/2"
         >
             Imagine this:
         </p>
@@ -138,21 +138,27 @@ import Figureceipt from "../components/figureceipt.astro";
             // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
             measureQrHeight();
             measureQrSvgRest();
-            gsap.set(imagine, { zIndex: 0 });
+            // Fixed to viewport midline — pin collapses the absolute box.
+            gsap.set(imagine, {
+                position: "fixed",
+                top: "50%",
+                left: 0,
+                width: "100%",
+                yPercent: -50,
+                zIndex: 0,
+            });
             gsap.set(pin, { zIndex: 1 });
 
             // ── receiptory-1: lead fades out, imagine stays ───────────
 
-            paragraphs.forEach((p) => {
-                ScrollTrigger.create({
-                    trigger: "#receiptory-1",
-                    start: "top top",
-                    end: "center top",
-                    pin: p,
-                    pinSpacing: false,
-                    invalidateOnRefresh: true,
-                    // markers: import.meta.env.DEV,
-                });
+            ScrollTrigger.create({
+                trigger: "#receiptory-1",
+                start: "top top",
+                end: "center top",
+                pin: lead,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                // markers: import.meta.env.DEV,
             });
 
             SplitText.create(lead, {
