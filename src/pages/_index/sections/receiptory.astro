@@ -113,9 +113,9 @@ import Figureceipt from "../components/figureceipt.astro";
                     },
                 });
 
-                const roundup = document.querySelector(
-                    "#receiptory-2 > p:nth-of-type(1)",
-                );
+                const receiptory2Paragraphs =
+                    gsap.utils.toArray<HTMLElement>("#receiptory-2 > p");
+                const [roundup, whatsAfter] = receiptory2Paragraphs;
 
                 if (roundup instanceof HTMLElement) {
                     const donation = gsap.utils.toArray<HTMLElement>(
@@ -214,6 +214,16 @@ import Figureceipt from "../components/figureceipt.astro";
                     });
                 }
 
+                if (whatsAfter instanceof HTMLElement) {
+                    ScrollTrigger.create({
+                        trigger: "#receiptory-3",
+                        start: "top center",
+                        onEnter: () => gsap.set(whatsAfter, { opacity: 0 }),
+                        onLeaveBack: () => gsap.set(whatsAfter, { opacity: 1 }),
+                        // markers: import.meta.env.DEV,
+                    });
+                }
+
                 /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
                 function measureReceiptAtRest(measure: () => number) {
                     const prev = gsap.getProperty(receipt, "y");
@@ -249,7 +259,7 @@ import Figureceipt from "../components/figureceipt.astro";
                         pinSpacing: false,
                         scrub: true,
                         invalidateOnRefresh: true,
-                        markers: import.meta.env.DEV,
+                        // markers: import.meta.env.DEV,
                     },
                 })
                     .fromTo(
@@ -258,6 +268,21 @@ import Figureceipt from "../components/figureceipt.astro";
                         { y: centerY, ease: "none", duration: 1 },
                     )
                     .to({}, { duration: 1 });
+
+                gsap.timeline({
+                    scrollTrigger: {
+                        id: "receipt-pin-2",
+                        trigger: "#receiptory-2",
+                        start: "top top",
+                        endTrigger: "#receiptory-3",
+                        end: "top top",
+                        pin: "#receipt-pin",
+                        pinSpacing: false,
+                        scrub: true,
+                        invalidateOnRefresh: true,
+                        // markers: import.meta.env.DEV,
+                    },
+                }).to({}, { duration: 1 });
 
                 document.fonts.ready.then(() => ScrollTrigger.refresh());
             }, section);
