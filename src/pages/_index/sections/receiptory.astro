@@ -118,6 +118,46 @@ import Figureceipt from "../components/figureceipt.astro";
                 );
 
                 if (roundup instanceof HTMLElement) {
+                    const donation = gsap.utils.toArray<HTMLElement>(
+                        "[data-receipt-row='donation']",
+                    );
+                    const donationAmount = document.querySelector(
+                        "dd[data-receipt-row='donation']",
+                    );
+
+                    ScrollTrigger.create({
+                        trigger: "#receiptory-2",
+                        start: "top center",
+                        onEnter: () => {
+                            donation.forEach((el) =>
+                                el.classList.add("text-verify-blue"),
+                            );
+
+                            if (donationAmount instanceof HTMLElement) {
+                                gsap.fromTo(
+                                    donationAmount,
+                                    { x: 0 },
+                                    {
+                                        keyframes: {
+                                            x: [-4, 4, -3, 3, -1, 0],
+                                        },
+                                        duration: 0.3,
+                                        ease: "none",
+                                    },
+                                );
+                            }
+                        },
+                        onLeaveBack: () => {
+                            donation.forEach((el) =>
+                                el.classList.remove("text-verify-blue"),
+                            );
+
+                            if (donationAmount instanceof HTMLElement) {
+                                gsap.set(donationAmount, { x: 0 });
+                            }
+                        },
+                    });
+
                     ScrollTrigger.create({
                         trigger: "#receiptory-2",
                         start: "top top",
