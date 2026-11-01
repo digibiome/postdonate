@@ -67,7 +67,6 @@ import Figureceipt from "../components/figureceipt.astro";
             if (!(qrSvg instanceof SVGSVGElement)) {
                 throw new Error("Missing #receipt-qr > svg");
             }
-            const qrTag = $("#receipt-qr-tag");
             const donation = $("[data-receipt-row='donation']", 2);
             const donationAmount = $("dd[data-receipt-row='donation']");
 
@@ -84,11 +83,10 @@ import Figureceipt from "../components/figureceipt.astro";
                 gsap.set(el, { height: 0 });
             }
 
-            const measureQrHeights = () => {
+            const measureQrHeight = () => {
                 measureOpenHeight(qr);
-                measureOpenHeight(qrTag);
-                // Pin height stays collapsed while QR/tag open (ScrollTrigger pin),
-                // so store that base for recenter math instead of subtracting live heights.
+                // Pin height stays collapsed while QR is open (ScrollTrigger pin),
+                // so store that base for recenter math instead of subtracting live height.
                 pin.dataset.collapsedHeight = String(pin.offsetHeight);
             };
 
@@ -116,47 +114,35 @@ import Figureceipt from "../components/figureceipt.astro";
                         pin.getBoundingClientRect().top,
                 );
 
-            const pinCenterY = (includeQr: boolean, includeTag: boolean) =>
+            const expandedCenterY = () =>
                 measureReceiptAtRest(() => {
                     const baseH = Number(
                         pin.dataset.collapsedHeight || pin.offsetHeight,
                     );
-                    const targetH =
-                        baseH +
-                        (includeQr ? Number(qr.dataset.height || 0) : 0) +
-                        (includeTag ? Number(qrTag.dataset.height || 0) : 0);
+                    const targetH = baseH + Number(qr.dataset.height || 0);
                     return (
                         (window.innerHeight - targetH) / 2 -
                         pin.getBoundingClientRect().top
                     );
                 });
 
-            const expandedCenterY = () => pinCenterY(true, false);
-            const fullestCenterY = () => pinCenterY(true, true);
-
-            /** y that places #receipt-qr > svg at viewport middle (QR + tag open). */
+            /** y that places #receipt-qr > svg at viewport middle (QR open). */
             const qrSvgCenterY = () =>
                 measureReceiptAtRest(() => {
                     const prevQr = gsap.getProperty(qr, "height");
-                    const prevTag = gsap.getProperty(qrTag, "height");
                     gsap.set(qr, {
                         height: Number(qr.dataset.height || 0),
                     });
-                    gsap.set(qrTag, {
-                        height: Number(qrTag.dataset.height || 0),
-                    });
                     const rect = qrSvg.getBoundingClientRect();
                     const y =
-                        window.innerHeight / 2 -
-                        (rect.top + rect.height / 2);
+                        window.innerHeight / 2 - (rect.top + rect.height / 2);
                     gsap.set(qr, { height: prevQr });
-                    gsap.set(qrTag, { height: prevTag });
                     return y;
                 });
 
             // ── Initial state ─────────────────────────────────────────
             // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
-            measureQrHeights();
+            measureQrHeight();
             gsap.set(imagine, { zIndex: 0 });
             gsap.set(pin, { zIndex: 1 });
 
@@ -328,8 +314,8 @@ import Figureceipt from "../components/figureceipt.astro";
                         scrollTrigger: {
                             id: "receiptory-3-copy-out",
                             trigger: "#receiptory-4",
-                            start: "top center",
-                            end: "top top",
+                            start: "top bottom",
+                            end: "top center",
                             scrub: true,
                             invalidateOnRefresh: true,
                             // markers: import.meta.env.DEV,
@@ -384,8 +370,7 @@ import Figureceipt from "../components/figureceipt.astro";
                     id: "receipt-pin-3",
                     trigger: "#receiptory-3",
                     start: "top top",
-                    endTrigger: "#receiptory-4",
-                    end: "top top",
+                    end: "bottom bottom",
                     pin: "#receipt-pin",
                     pinSpacing: false,
                     toggleActions: "play none none reverse",
@@ -402,42 +387,45 @@ import Figureceipt from "../components/figureceipt.astro";
             );
             pin3.fromTo(receipt, { y: centerY }, { y: expandedCenterY }, 0);
 
-            // ── #receiptory-4→5: open tag + scrub QR svg to center ────
-            // One scrubbed timeline owns tag height + receipt.y so fast
-            // scroll can't fight a separate toggleActions tween.
-            gsap
-                .timeline({
-                    defaults: { ease: "none" },
-                    scrollTrigger: {
-                        id: "receipt-qr-svg",
-                        trigger: "#receiptory-4",
-                        start: "top top",
-                        endTrigger: "#receiptory-5",
-                        end: "bottom bottom",
-                        pin: "#receipt-pin",
-                        pinSpacing: false,
-                        scrub: true,
-                        invalidateOnRefresh: true,
-                        // markers: import.meta.env.DEV,
-                    },
-                })
-                .fromTo(
-                    qrTag,
-                    { height: 0 },
-                    {
-                        height: () => Number(qrTag.dataset.height || 0),
-                        duration: 0.2,
-                    },
-                    0,
-                )
+            // ── #receiptory-4→5: scrub QR svg to center ───────────────
+            gsap.timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: {
+                    id: "receipt-qr-svg",
+                    trigger: "#receiptory-4",
+                    start: "top bottom",
+                    endTrigger: "#receiptory-5",
+                    end: "bottom center",
+                    pin: "#receipt-pin",
+                    pinSpacing: false,
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                    // markers: import.meta.env.DEV,
+                },
+            })
                 .fromTo(
                     receipt,
                     { y: expandedCenterY },
-                    { y: fullestCenterY, duration: 0.2 },
-                    0,
+                    { y: qrSvgCenterY, duration: 1 },
                 )
-                .to(receipt, { y: qrSvgCenterY, duration: 0.8 })
                 .to({}, { duration: 1 });
+
+            // ── #receiptory-5: dissolve receipt chrome, keep QR svg ───
+            gsap.timeline({
+                defaults: { duration: 0.5, ease: "power1.out" },
+                scrollTrigger: {
+                    id: "receipt-dissolve",
+                    trigger: "#receiptory-4",
+                    start: "top center",
+                    toggleActions: "play none none reverse",
+                    invalidateOnRefresh: true,
+                    // markers: import.meta.env.DEV,
+                },
+            })
+                .to("#receipt > :not(#receipt-qr)", { autoAlpha: 0 }, 0)
+                .to("#receipt-qr > p", { autoAlpha: 0 }, 0)
+                .to(qr, { backgroundColor: "transparent" }, 0)
+                .to(receipt, { "--receipt-fade": 0 }, 0);
 
             // ── Boot: peek in place, then fade in (avoids translateY jump)
             gsap.set(receipt, { y: peekY, autoAlpha: 0 });
@@ -449,7 +437,7 @@ import Figureceipt from "../components/figureceipt.astro";
 
             // Remeasure after fonts (tag line-height can shift).
             document.fonts.ready.then(() => {
-                measureQrHeights();
+                measureQrHeight();
                 ScrollTrigger.refresh();
             });
         }, section);
