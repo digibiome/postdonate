@@ -2,10 +2,10 @@
 import Figureceipt from "../components/figureceipt.astro";
 ---
 
-<section id="receiptory">
+<section id="receiptory" class="text-center">
     <div id="receiptory-1" class="min-h-svh flex flex-col">
         <h2 class="sr-only">What is DonAid Verify</h2>
-        <p class="px-3 py-4 text-center">
+        <p class="px-3 py-4">
             <span
                 class="block pt-3 pb-2 sm:inline font-brand text-verify-blue font-bold"
                 >DonAid Verify
@@ -14,21 +14,21 @@ import Figureceipt from "../components/figureceipt.astro";
             />low denomination donations to charity
         </p>
         <p
-            class="font-narrative text-3xl px-3 py-4 grow inline-grid place-items-center-safe text-center"
+            class="font-narrative text-3xl px-3 py-4 grow inline-grid place-items-center-safe"
         >
             Imagine this:
         </p>
         <Figureceipt />
     </div>
     <div id="receiptory-2" class="min-h-svh flex flex-col justify-between">
-        <p class="px-3 py-4 text-center">
+        <p class="px-3 py-4">
             You’ve just rounded up<br class="hidden sm:block" /> your order for a
             <span class="text-verify-blue"> charity donation</span>
         </p>
-        <p class="px-3 py-4 text-center">What's after that?</p>
+        <p class="px-3 py-4">What's after that?</p>
     </div>
     <div id="receiptory-3" class="min-h-svh flex flex-col">
-        <p class="px-3 py-4 text-center">
+        <p class="px-3 py-4">
             <span
                 class="block pt-3 pb-2 sm:inline text-verify-blue font-brand font-bold"
                 >DonAid Verify</span
@@ -38,9 +38,11 @@ import Figureceipt from "../components/figureceipt.astro";
         </p>
     </div>
     <div id="receiptory-4" class="min-h-svh flex flex-col justify-end">
-        <p class="px-3 py-4 text-center">
-            Now the donation is not lost in the void
-        </p>
+        <p class="px-3 py-4">Now the donation is not lost in the void</p>
+    </div>
+    <div id="receiptory-5" class="min-h-svh flex flex-col justify-between">
+        <p class="px-3 py-4">Scan the QR code</p>
+        <p class="px-3 py-4">See the money arrive</p>
     </div>
 </section>
 
@@ -61,6 +63,10 @@ import Figureceipt from "../components/figureceipt.astro";
             const receipt = $("#receipt");
             const sst = $("[data-receipt-row='sst']");
             const qr = $("#receipt-qr");
+            const qrSvg = qr.querySelector(":scope > svg");
+            if (!(qrSvg instanceof SVGSVGElement)) {
+                throw new Error("Missing #receipt-qr > svg");
+            }
             const qrTag = $("#receipt-qr-tag");
             const donation = $("[data-receipt-row='donation']", 2);
             const donationAmount = $("dd[data-receipt-row='donation']");
@@ -127,6 +133,26 @@ import Figureceipt from "../components/figureceipt.astro";
 
             const expandedCenterY = () => pinCenterY(true, false);
             const fullestCenterY = () => pinCenterY(true, true);
+
+            /** y that places #receipt-qr > svg at viewport middle (QR + tag open). */
+            const qrSvgCenterY = () =>
+                measureReceiptAtRest(() => {
+                    const prevQr = gsap.getProperty(qr, "height");
+                    const prevTag = gsap.getProperty(qrTag, "height");
+                    gsap.set(qr, {
+                        height: Number(qr.dataset.height || 0),
+                    });
+                    gsap.set(qrTag, {
+                        height: Number(qrTag.dataset.height || 0),
+                    });
+                    const rect = qrSvg.getBoundingClientRect();
+                    const y =
+                        window.innerHeight / 2 -
+                        (rect.top + rect.height / 2);
+                    gsap.set(qr, { height: prevQr });
+                    gsap.set(qrTag, { height: prevTag });
+                    return y;
+                });
 
             // ── Initial state ─────────────────────────────────────────
             // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
@@ -376,26 +402,42 @@ import Figureceipt from "../components/figureceipt.astro";
             );
             pin3.fromTo(receipt, { y: centerY }, { y: expandedCenterY }, 0);
 
-            // ── Receipt pin: open QR tag, recenter ────────────────────
-            const tagOpen = gsap.timeline({
-                defaults: { duration: 0.3, ease: "power1.out" },
-                scrollTrigger: {
-                    id: "receipt-qr-tag",
-                    trigger: "#receiptory-4",
-                    start: "top top",
-                    toggleActions: "play none none reverse",
-                    invalidateOnRefresh: true,
-                    // markers: import.meta.env.DEV,
-                },
-            });
-
-            tagOpen.fromTo(
-                qrTag,
-                { height: 0 },
-                { height: () => Number(qrTag.dataset.height || 0) },
-                0,
-            );
-            tagOpen.to(receipt, { y: fullestCenterY }, 0);
+            // ── #receiptory-4→5: open tag + scrub QR svg to center ────
+            // One scrubbed timeline owns tag height + receipt.y so fast
+            // scroll can't fight a separate toggleActions tween.
+            gsap
+                .timeline({
+                    defaults: { ease: "none" },
+                    scrollTrigger: {
+                        id: "receipt-qr-svg",
+                        trigger: "#receiptory-4",
+                        start: "top top",
+                        endTrigger: "#receiptory-5",
+                        end: "bottom bottom",
+                        pin: "#receipt-pin",
+                        pinSpacing: false,
+                        scrub: true,
+                        invalidateOnRefresh: true,
+                        // markers: import.meta.env.DEV,
+                    },
+                })
+                .fromTo(
+                    qrTag,
+                    { height: 0 },
+                    {
+                        height: () => Number(qrTag.dataset.height || 0),
+                        duration: 0.2,
+                    },
+                    0,
+                )
+                .fromTo(
+                    receipt,
+                    { y: expandedCenterY },
+                    { y: fullestCenterY, duration: 0.2 },
+                    0,
+                )
+                .to(receipt, { y: qrSvgCenterY, duration: 0.8 })
+                .to({}, { duration: 1 });
 
             // ── Boot: peek in place, then fade in (avoids translateY jump)
             gsap.set(receipt, { y: peekY, autoAlpha: 0 });
