@@ -73,6 +73,24 @@ import Figureceipt from "../components/figureceipt.astro";
                     return;
                 }
 
+                const qr = document.querySelector("#receipt-qr");
+                const qrTag = document.querySelector("#receipt-qr-tag");
+
+                function measureAndCollapse(el: Element | null) {
+                    if (!(el instanceof HTMLElement)) return;
+                    gsap.set(el, { height: "auto" });
+                    el.dataset.height = String(el.offsetHeight);
+                    gsap.set(el, { height: 0 });
+                }
+
+                function measureAndCollapseQr() {
+                    measureAndCollapse(qr);
+                    measureAndCollapse(qrTag);
+                    // Pin height stays collapsed while QR/tag open (ScrollTrigger pin),
+                    // so store that base for recenter math instead of subtracting live heights.
+                    pin.dataset.collapsedHeight = String(pin.offsetHeight);
+                }
+
                 gsap.set(imagine, { zIndex: 0 });
                 gsap.set(pin, { zIndex: 1 });
 
@@ -231,7 +249,8 @@ import Figureceipt from "../components/figureceipt.astro";
                     ScrollTrigger.create({
                         trigger: "#receiptory-3",
                         start: "top top",
-                        end: "center top",
+                        endTrigger: "#receiptory-4",
+                        end: "top top",
                         pin: trackable,
                         pinSpacing: false,
                         invalidateOnRefresh: true,
@@ -247,13 +266,13 @@ import Figureceipt from "../components/figureceipt.astro";
                             const fadeIn = gsap.to(self.words, {
                                 autoAlpha: 1,
                                 ease: "none",
-                                stagger: { each: 0.05, from: "end" },
+                                stagger: { each: 0.05, from: "start" },
                                 duration: 1,
                                 scrollTrigger: {
                                     id: "receiptory-3-copy-in",
                                     trigger: "#receiptory-3",
-                                    start: "top center",
-                                    end: "top 25%",
+                                    start: "top 25%",
+                                    end: "top top",
                                     scrub: true,
                                     invalidateOnRefresh: true,
                                     // markers: import.meta.env.DEV,
@@ -267,9 +286,9 @@ import Figureceipt from "../components/figureceipt.astro";
                                 duration: 1,
                                 scrollTrigger: {
                                     id: "receiptory-3-copy-out",
-                                    trigger: "#receiptory-3",
-                                    start: "top top",
-                                    end: "center top",
+                                    trigger: "#receiptory-4",
+                                    start: "top center",
+                                    end: "top top",
                                     scrub: true,
                                     invalidateOnRefresh: true,
                                     // markers: import.meta.env.DEV,
@@ -308,6 +327,29 @@ import Figureceipt from "../components/figureceipt.astro";
                             pin.getBoundingClientRect().top,
                     );
 
+                function pinCenterY(includeQr: boolean, includeTag: boolean) {
+                    return measureReceiptAtRest(() => {
+                        const baseH = Number(
+                            pin.dataset.collapsedHeight || pin.offsetHeight,
+                        );
+                        const targetH =
+                            baseH +
+                            (includeQr && qr instanceof HTMLElement
+                                ? Number(qr.dataset.height || 0)
+                                : 0) +
+                            (includeTag && qrTag instanceof HTMLElement
+                                ? Number(qrTag.dataset.height || 0)
+                                : 0);
+                        return (
+                            (window.innerHeight - targetH) / 2 -
+                            pin.getBoundingClientRect().top
+                        );
+                    });
+                }
+
+                const expandedCenterY = () => pinCenterY(true, false);
+                const fullestCenterY = () => pinCenterY(true, true);
+
                 gsap.timeline({
                     scrollTrigger: {
                         id: "receipt-pin",
@@ -344,7 +386,71 @@ import Figureceipt from "../components/figureceipt.astro";
                     },
                 }).to({}, { duration: 1 });
 
-                document.fonts.ready.then(() => ScrollTrigger.refresh());
+                const pin3 = gsap.timeline({
+                    defaults: { duration: 0.3, ease: "power1.out" },
+                    scrollTrigger: {
+                        id: "receipt-pin-3",
+                        trigger: "#receiptory-3",
+                        start: "top top",
+                        endTrigger: "#receiptory-4",
+                        end: "top top",
+                        pin: "#receipt-pin",
+                        pinSpacing: false,
+                        toggleActions: "play none none reverse",
+                        invalidateOnRefresh: true,
+                        // markers: import.meta.env.DEV,
+                    },
+                });
+
+                if (qr instanceof HTMLElement) {
+                    pin3.fromTo(
+                        qr,
+                        { height: 0 },
+                        { height: () => Number(qr.dataset.height || 0) },
+                        0,
+                    );
+                }
+
+                pin3.fromTo(receipt, { y: centerY }, { y: expandedCenterY }, 0);
+
+                if (qrTag instanceof HTMLElement) {
+                    const tagOpen = gsap.timeline({
+                        defaults: { duration: 0.3, ease: "power1.out" },
+                        scrollTrigger: {
+                            id: "receipt-qr-tag",
+                            trigger: "#receiptory-4",
+                            start: "top center",
+                            toggleActions: "play none none reverse",
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    tagOpen.fromTo(
+                        qrTag,
+                        { height: 0 },
+                        {
+                            height: () => Number(qrTag.dataset.height || 0),
+                        },
+                        0,
+                    );
+
+                    tagOpen.to(receipt, { y: fullestCenterY }, 0);
+                }
+
+                Promise.all([
+                    document.fonts.ready,
+                    document.readyState === "complete"
+                        ? Promise.resolve()
+                        : new Promise<void>((resolve) =>
+                              window.addEventListener("load", () => resolve(), {
+                                  once: true,
+                              }),
+                          ),
+                ]).then(() => {
+                    measureAndCollapseQr();
+                    ScrollTrigger.refresh();
+                });
             }, section);
 
             return () => ctx.revert();
