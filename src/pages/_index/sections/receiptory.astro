@@ -74,6 +74,8 @@ import Figureceipt from "../components/figureceipt.astro";
             const [lead, imagine] = paragraphs;
             const [roundup, whatsAfter] = $("#receiptory-2 > p", 2);
             const trackable = $("#receiptory-3 > p");
+            const notLost = $("#receiptory-4 > p");
+            const [scan, seeArrive] = $("#receiptory-5 > p", 2);
 
             // ── Helpers ───────────────────────────────────────────────
             /** CSS starts collapsed (motion-safe:h-0); expand briefly to record open height. */
@@ -316,6 +318,86 @@ import Figureceipt from "../components/figureceipt.astro";
                     });
 
                     return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+                },
+            });
+
+            // ── receiptory-4: not-lost copy ───────────────────────────
+            SplitText.create(notLost, {
+                type: "words",
+                autoSplit: true,
+                onSplit(self) {
+                    return gsap.to(self.words, {
+                        autoAlpha: 0,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "end" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-4-copy-out",
+                            trigger: "#receiptory-4",
+                            start: "bottom bottom",
+                            end: "bottom 75%",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+                },
+            });
+
+            // ── receiptory-5: scan copy ───────────────────────────────
+            ScrollTrigger.create({
+                trigger: "#receiptory-5",
+                start: "top top",
+                end: "bottom 75%",
+                pin: scan,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                // markers: import.meta.env.DEV,
+            });
+
+            SplitText.create(scan, {
+                type: "words",
+                autoSplit: true,
+                onSplit(self) {
+                    gsap.set(self.words, { autoAlpha: 0 });
+
+                    return gsap.to(self.words, {
+                        autoAlpha: 1,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "start" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-5-scan-in",
+                            trigger: "#receiptory-5",
+                            start: "top center",
+                            end: "top 25%",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+                },
+            });
+
+            SplitText.create(seeArrive, {
+                type: "words",
+                autoSplit: true,
+                onSplit(self) {
+                    return gsap.to(self.words, {
+                        autoAlpha: 0,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "end" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-5-arrive-out",
+                            trigger: "#receiptory-5",
+                            start: "bottom bottom",
+                            end: "bottom 75%",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
                 },
             });
 
