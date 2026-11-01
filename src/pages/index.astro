@@ -1,8 +1,8 @@
 ---
-import "../styles/global.css";
-
-const contactEmail = "donaid@firas.works";
-const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid Verify pre-launch demonstration")}`;
+import Footery from "@/pages/_index/sections/footery.astro";
+import Receiptory from "@/pages/_index/sections/receiptory.astro";
+import Tracktory from "@/pages/_index/sections/tracktory.astro";
+import "@/styles/global.css";
 ---
 
 <html lang="en" class="scheme-light bg-stone-200">
@@ -18,10 +18,11 @@ const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent("DonAid
 		/>
 		<title>DonAid Verify — Track every donation</title>
 	</head>
-	<body
-	>
-		<main>
-			Hi
+	<body class="font-brand tracking-[-3%]">
+		<main class="text-3xl font-narrative text-balance">
+			<Receiptory />
+			<Tracktory />
+			<Footery />
 		</main>
 	</body>
 </html>

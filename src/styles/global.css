@@ -12,7 +12,20 @@
 	--animate-donation-pulse: donation-pulse 1.25s ease-in-out infinite;
 }
 
+@utility font-brand {
+	font-family: var(--font-brand);
+	letter-spacing: -3%;
+	line-height: 1.05;
+}
+
+@utility font-narrative {
+	font-family: var(--font-narrative);
+	letter-spacing: -1%;
+	line-height: 1.35;
+}
+
 @keyframes donation-pulse {
+
 	0%,
 	100% {
 		box-shadow: 0 0 0 0 rgb(20 0 255 / 0%);
