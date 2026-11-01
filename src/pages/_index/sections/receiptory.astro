@@ -6,7 +6,8 @@ import Figureceipt from "../components/figureceipt.astro";
     <div id="receiptory-1" class="min-h-svh flex flex-col">
         <h2 class="sr-only">What is DonAid Verify</h2>
         <p class="px-3 py-4 text-center">
-            <span class="block pt-3 pb-2 sm:inline font-brand font-bold"
+            <span
+                class="block pt-3 pb-2 sm:inline font-brand text-verify-blue font-bold"
                 >DonAid Verify
             </span> is a global audit trail for <br
                 class="hidden sm:block"
@@ -45,8 +46,9 @@ import Figureceipt from "../components/figureceipt.astro";
 <script>
     import gsap from "gsap";
     import { ScrollTrigger } from "gsap/ScrollTrigger";
+    import { SplitText } from "gsap/SplitText";
 
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
 
     const section = document.querySelector("#receiptory");
 
@@ -56,10 +58,61 @@ import Figureceipt from "../components/figureceipt.astro";
                 const pin = document.querySelector("#receipt-pin");
                 const receipt = document.querySelector("#receipt");
                 const sst = document.querySelector("[data-receipt-row='sst']");
+                const paragraphs = gsap.utils.toArray<HTMLElement>(
+                    "#receiptory-1 > p",
+                );
+                const [lead, imagine] = paragraphs;
 
-                if (!(pin instanceof HTMLElement) || !(receipt instanceof HTMLElement) || !(sst instanceof HTMLElement)) {
+                if (
+                    !(pin instanceof HTMLElement) ||
+                    !(receipt instanceof HTMLElement) ||
+                    !(sst instanceof HTMLElement) ||
+                    !(lead instanceof HTMLElement) ||
+                    !(imagine instanceof HTMLElement)
+                ) {
                     return;
                 }
+
+                gsap.set(imagine, { zIndex: 0 });
+                gsap.set(pin, { zIndex: 1 });
+
+                paragraphs.forEach((p) => {
+                    ScrollTrigger.create({
+                        trigger: "#receiptory-1",
+                        start: "top top",
+                        end: "center top",
+                        pin: p,
+                        pinSpacing: false,
+                        invalidateOnRefresh: true,
+                        markers: import.meta.env.DEV,
+                    });
+                });
+
+                SplitText.create(lead, {
+                    type: "words",
+                    autoSplit: true,
+                    onSplit(self) {
+                        return gsap
+                            .timeline({
+                                scrollTrigger: {
+                                    id: "receiptory-1-copy",
+                                    trigger: "#receiptory-1",
+                                    start: "top top",
+                                    end: "center top",
+                                    scrub: true,
+                                    invalidateOnRefresh: true,
+                                    markers: import.meta.env.DEV,
+                                },
+                            })
+                            .to(self.words, {
+                                autoAlpha: 0,
+                                ease: "none",
+                                stagger: 0.05,
+                                duration: 1,
+                            })
+                            .set(imagine, { autoAlpha: 0 });
+                    },
+                });
 
                 /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
                 function measureReceiptAtRest(measure: () => number) {
@@ -79,29 +132,31 @@ import Figureceipt from "../components/figureceipt.astro";
                     );
 
                 const centerY = () =>
-                    measureReceiptAtRest(() => {
-                        const pinRect = pin.getBoundingClientRect();
-                        const sstRect = sst.getBoundingClientRect();
-                        const peekH = sstRect.bottom - pinRect.top;
-                        return (window.innerHeight - peekH) / 2 - pinRect.top;
-                    });
+                    measureReceiptAtRest(
+                        () =>
+                            (window.innerHeight - pin.offsetHeight) / 2 -
+                            pin.getBoundingClientRect().top,
+                    );
 
-                gsap
-                    .timeline({
-                        scrollTrigger: {
-                            id: "receipt-pin",
-                            trigger: "#receiptory-1",
-                            start: "top top",
-                            endTrigger: "#receiptory-2",
-                            end: "bottom bottom",
-                            pin: "#receipt-pin",
-                            pinSpacing: false,
-                            scrub: true,
-                            invalidateOnRefresh: true,
-                            markers: import.meta.env.DEV,
-                        },
-                    })
-                    .fromTo(receipt, { y: peekY }, { y: centerY, ease: "none", duration: 1 })
+                gsap.timeline({
+                    scrollTrigger: {
+                        id: "receipt-pin",
+                        trigger: "#receiptory-1",
+                        start: "top top",
+                        endTrigger: "#receiptory-2",
+                        end: "bottom bottom",
+                        pin: "#receipt-pin",
+                        pinSpacing: false,
+                        scrub: true,
+                        invalidateOnRefresh: true,
+                        markers: import.meta.env.DEV,
+                    },
+                })
+                    .fromTo(
+                        receipt,
+                        { y: peekY },
+                        { y: centerY, ease: "none", duration: 1 },
+                    )
                     .to({}, { duration: 1 });
 
                 document.fonts.ready.then(() => ScrollTrigger.refresh());
