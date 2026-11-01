@@ -82,6 +82,14 @@
         --adjacent-tooth: calc(var(--receipt-tooth) * sin(45deg));
     }
 
+    /* Beat #receipt > * bg-stone-100 so --qr-bg-fade can tween. */
+    #receipt > #receipt-qr {
+        --qr-bg-fade: 1;
+        background-color: rgb(
+            from var(--color-stone-100) r g b / var(--qr-bg-fade)
+        );
+    }
+
     #receipt::before,
     #receipt::after {
         content: "";

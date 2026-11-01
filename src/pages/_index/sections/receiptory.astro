@@ -83,66 +83,59 @@ import Figureceipt from "../components/figureceipt.astro";
                 gsap.set(el, { height: 0 });
             }
 
-            const measureQrHeight = () => {
-                measureOpenHeight(qr);
-                // Pin height stays collapsed while QR is open (ScrollTrigger pin),
-                // so store that base for recenter math instead of subtracting live height.
-                pin.dataset.collapsedHeight = String(pin.offsetHeight);
-            };
+            const measureQrHeight = () => measureOpenHeight(qr);
 
-            /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
-            function measureReceiptAtRest(measure: () => number) {
-                const prev = gsap.getProperty(receipt, "y");
-                gsap.set(receipt, { y: 0 });
-                const value = measure();
-                gsap.set(receipt, { y: prev });
-                return value;
+            const receiptY = () => Number(gsap.getProperty(receipt, "y")) || 0;
+
+            /** Descendant viewport top/bottom as if #receipt translateY were 0. */
+            function rectWithoutReceiptY(el: Element) {
+                const r = el.getBoundingClientRect();
+                const y = receiptY();
+                return { top: r.top - y, bottom: r.bottom - y, height: r.height };
             }
 
             // Layout gap SST.bottom → pin.bottom (pin bottom assumed on the fold).
             const peekY = () =>
-                measureReceiptAtRest(
-                    () =>
-                        pin.getBoundingClientRect().bottom -
-                        sst.getBoundingClientRect().bottom,
-                );
+                pin.getBoundingClientRect().bottom -
+                rectWithoutReceiptY(sst).bottom;
 
             const centerY = () =>
-                measureReceiptAtRest(
-                    () =>
-                        (window.innerHeight - pin.offsetHeight) / 2 -
-                        pin.getBoundingClientRect().top,
-                );
+                (window.innerHeight - pin.offsetHeight) / 2 -
+                pin.getBoundingClientRect().top;
 
-            const expandedCenterY = () =>
-                measureReceiptAtRest(() => {
-                    const baseH = Number(
-                        pin.dataset.collapsedHeight || pin.offsetHeight,
-                    );
-                    const targetH = baseH + Number(qr.dataset.height || 0);
-                    return (
-                        (window.innerHeight - targetH) / 2 -
-                        pin.getBoundingClientRect().top
-                    );
-                });
+            /** y that places receipt top just below pinned trackable copy. */
+            const belowTrackableY = () =>
+                trackable.getBoundingClientRect().bottom -
+                pin.getBoundingClientRect().top;
+
+            /**
+             * Svg center offset from pin top when receipt y=0 and QR is open.
+             * Cached so scrub refreshes don't flash QR height open/closed.
+             */
+            let qrSvgRestCenterFromPinTop = 0;
+            const measureQrSvgRest = () => {
+                const prevQr = gsap.getProperty(qr, "height");
+                gsap.set(qr, { height: Number(qr.dataset.height || 0) });
+                const rect = qrSvg.getBoundingClientRect();
+                // Subtract live receipt y so we don't need to clear the transform.
+                qrSvgRestCenterFromPinTop =
+                    rect.top +
+                    rect.height / 2 -
+                    pin.getBoundingClientRect().top -
+                    receiptY();
+                gsap.set(qr, { height: prevQr });
+            };
 
             /** y that places #receipt-qr > svg at viewport middle (QR open). */
             const qrSvgCenterY = () =>
-                measureReceiptAtRest(() => {
-                    const prevQr = gsap.getProperty(qr, "height");
-                    gsap.set(qr, {
-                        height: Number(qr.dataset.height || 0),
-                    });
-                    const rect = qrSvg.getBoundingClientRect();
-                    const y =
-                        window.innerHeight / 2 - (rect.top + rect.height / 2);
-                    gsap.set(qr, { height: prevQr });
-                    return y;
-                });
+                window.innerHeight / 2 -
+                pin.getBoundingClientRect().top -
+                qrSvgRestCenterFromPinTop;
 
             // ── Initial state ─────────────────────────────────────────
             // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
             measureQrHeight();
+            measureQrSvgRest();
             gsap.set(imagine, { zIndex: 0 });
             gsap.set(pin, { zIndex: 1 });
 
@@ -348,13 +341,14 @@ import Figureceipt from "../components/figureceipt.astro";
                 )
                 .to({}, { duration: 1 });
 
+            // One continuous pin through expand + QR scrub (avoids unpin flash).
             gsap.timeline({
                 scrollTrigger: {
                     id: "receipt-pin-2",
                     trigger: "#receiptory-2",
                     start: "top top",
-                    endTrigger: "#receiptory-3",
-                    end: "top top",
+                    endTrigger: "#receiptory-5",
+                    end: "bottom center",
                     pin: "#receipt-pin",
                     pinSpacing: false,
                     scrub: true,
@@ -363,16 +357,17 @@ import Figureceipt from "../components/figureceipt.astro";
                 },
             }).to({}, { duration: 1 });
 
-            // ── Receipt pin: open QR, recenter ────────────────────────
+            // ── Open QR + drop below trackable (pin-2 still holds) ──
             const pin3 = gsap.timeline({
-                defaults: { duration: 0.3, ease: "power1.out" },
+                defaults: {
+                    duration: 0.3,
+                    ease: "power1.out",
+                    immediateRender: false,
+                },
                 scrollTrigger: {
                     id: "receipt-pin-3",
                     trigger: "#receiptory-3",
                     start: "top top",
-                    end: "bottom bottom",
-                    pin: "#receipt-pin",
-                    pinSpacing: false,
                     toggleActions: "play none none reverse",
                     invalidateOnRefresh: true,
                     // markers: import.meta.env.DEV,
@@ -385,30 +380,30 @@ import Figureceipt from "../components/figureceipt.astro";
                 { height: () => Number(qr.dataset.height || 0) },
                 0,
             );
-            pin3.fromTo(receipt, { y: centerY }, { y: expandedCenterY }, 0);
+            // .to() from live centerY — fromTo re-seeks and flashes on play.
+            pin3.to(receipt, { y: belowTrackableY }, 0);
 
-            // ── #receiptory-4→5: scrub QR svg to center ───────────────
-            gsap.timeline({
-                defaults: { ease: "none" },
-                scrollTrigger: {
-                    id: "receipt-qr-svg",
-                    trigger: "#receiptory-4",
-                    start: "top bottom",
-                    endTrigger: "#receiptory-5",
-                    end: "bottom center",
-                    pin: "#receipt-pin",
-                    pinSpacing: false,
-                    scrub: true,
-                    invalidateOnRefresh: true,
-                    // markers: import.meta.env.DEV,
+            // ── Scrub QR svg to center as receiptory-4 fills the viewport ──
+            // top bottom → bottom bottom ≈ 1 svh (top top → bottom bottom is ~0).
+            // Pin-2 still holds through receiptory-5 bottom center.
+            gsap.fromTo(
+                receipt,
+                { y: belowTrackableY },
+                {
+                    y: qrSvgCenterY,
+                    ease: "none",
+                    immediateRender: false,
+                    scrollTrigger: {
+                        id: "receipt-qr-svg",
+                        trigger: "#receiptory-4",
+                        start: "top bottom",
+                        end: "bottom bottom",
+                        scrub: true,
+                        invalidateOnRefresh: true,
+                        // markers: import.meta.env.DEV,
+                    },
                 },
-            })
-                .fromTo(
-                    receipt,
-                    { y: expandedCenterY },
-                    { y: qrSvgCenterY, duration: 1 },
-                )
-                .to({}, { duration: 1 });
+            );
 
             // ── #receiptory-5: dissolve receipt chrome, keep QR svg ───
             gsap.timeline({
@@ -424,7 +419,7 @@ import Figureceipt from "../components/figureceipt.astro";
             })
                 .to("#receipt > :not(#receipt-qr)", { autoAlpha: 0 }, 0)
                 .to("#receipt-qr > p", { autoAlpha: 0 }, 0)
-                .to(qr, { backgroundColor: "transparent" }, 0)
+                .to(qr, { "--qr-bg-fade": 0 }, 0)
                 .to(receipt, { "--receipt-fade": 0 }, 0);
 
             // ── Boot: peek in place, then fade in (avoids translateY jump)
@@ -438,6 +433,7 @@ import Figureceipt from "../components/figureceipt.astro";
             // Remeasure after fonts (tag line-height can shift).
             document.fonts.ready.then(() => {
                 measureQrHeight();
+                measureQrSvgRest();
                 ScrollTrigger.refresh();
             });
         }, section);
