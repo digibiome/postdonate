@@ -48,412 +48,366 @@ import Figureceipt from "../components/figureceipt.astro";
     import gsap from "gsap";
     import { ScrollTrigger } from "gsap/ScrollTrigger";
     import { SplitText } from "gsap/SplitText";
+    import { $ } from "@/scripts/utilties";
 
     gsap.registerPlugin(ScrollTrigger, SplitText);
 
-    const section = document.querySelector("#receiptory");
+    const section = $("#receiptory");
 
-    if (section instanceof HTMLElement) {
-        gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-            const ctx = gsap.context(() => {
-                const pin = document.querySelector("#receipt-pin");
-                const receipt = document.querySelector("#receipt");
-                const sst = document.querySelector("[data-receipt-row='sst']");
-                const paragraphs =
-                    gsap.utils.toArray<HTMLElement>("#receiptory-1 > p");
-                const [lead, imagine] = paragraphs;
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+        const ctx = gsap.context(() => {
+            // ── Elements ──────────────────────────────────────────────
+            const pin = $("#receipt-pin");
+            const receipt = $("#receipt");
+            const sst = $("[data-receipt-row='sst']");
+            const qr = $("#receipt-qr");
+            const qrTag = $("#receipt-qr-tag");
+            const donation = $("[data-receipt-row='donation']", 2);
+            const donationAmount = $("dd[data-receipt-row='donation']");
 
-                if (
-                    !(pin instanceof HTMLElement) ||
-                    !(receipt instanceof HTMLElement) ||
-                    !(sst instanceof HTMLElement) ||
-                    !(lead instanceof HTMLElement) ||
-                    !(imagine instanceof HTMLElement)
-                ) {
-                    return;
-                }
+            const paragraphs = $("#receiptory-1 > p", 2);
+            const [lead, imagine] = paragraphs;
+            const [roundup, whatsAfter] = $("#receiptory-2 > p", 2);
+            const trackable = $("#receiptory-3 > p");
 
-                const qr = document.querySelector("#receipt-qr");
-                const qrTag = document.querySelector("#receipt-qr-tag");
+            // ── Helpers ───────────────────────────────────────────────
+            /** CSS starts collapsed (motion-safe:h-0); expand briefly to record open height. */
+            function measureOpenHeight(el: HTMLElement) {
+                gsap.set(el, { height: "auto" });
+                el.dataset.height = String(el.offsetHeight);
+                gsap.set(el, { height: 0 });
+            }
 
-                function measureAndCollapse(el: Element | null) {
-                    if (!(el instanceof HTMLElement)) return;
-                    gsap.set(el, { height: "auto" });
-                    el.dataset.height = String(el.offsetHeight);
-                    gsap.set(el, { height: 0 });
-                }
+            const measureQrHeights = () => {
+                measureOpenHeight(qr);
+                measureOpenHeight(qrTag);
+                // Pin height stays collapsed while QR/tag open (ScrollTrigger pin),
+                // so store that base for recenter math instead of subtracting live heights.
+                pin.dataset.collapsedHeight = String(pin.offsetHeight);
+            };
 
-                function measureAndCollapseQr() {
-                    measureAndCollapse(qr);
-                    measureAndCollapse(qrTag);
-                    // Pin height stays collapsed while QR/tag open (ScrollTrigger pin),
-                    // so store that base for recenter math instead of subtracting live heights.
-                    pin.dataset.collapsedHeight = String(pin.offsetHeight);
-                }
+            /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
+            function measureReceiptAtRest(measure: () => number) {
+                const prev = gsap.getProperty(receipt, "y");
+                gsap.set(receipt, { y: 0 });
+                const value = measure();
+                gsap.set(receipt, { y: prev });
+                return value;
+            }
 
-                gsap.set(imagine, { zIndex: 0 });
-                gsap.set(pin, { zIndex: 1 });
+            // Layout gap SST.bottom → pin.bottom (pin bottom assumed on the fold).
+            const peekY = () =>
+                measureReceiptAtRest(
+                    () =>
+                        pin.getBoundingClientRect().bottom -
+                        sst.getBoundingClientRect().bottom,
+                );
 
-                paragraphs.forEach((p) => {
-                    ScrollTrigger.create({
-                        trigger: "#receiptory-1",
-                        start: "top top",
-                        end: "center top",
-                        pin: p,
-                        pinSpacing: false,
-                        invalidateOnRefresh: true,
-                        // markers: import.meta.env.DEV,
-                    });
+            const centerY = () =>
+                measureReceiptAtRest(
+                    () =>
+                        (window.innerHeight - pin.offsetHeight) / 2 -
+                        pin.getBoundingClientRect().top,
+                );
+
+            const pinCenterY = (includeQr: boolean, includeTag: boolean) =>
+                measureReceiptAtRest(() => {
+                    const baseH = Number(
+                        pin.dataset.collapsedHeight || pin.offsetHeight,
+                    );
+                    const targetH =
+                        baseH +
+                        (includeQr ? Number(qr.dataset.height || 0) : 0) +
+                        (includeTag ? Number(qrTag.dataset.height || 0) : 0);
+                    return (
+                        (window.innerHeight - targetH) / 2 -
+                        pin.getBoundingClientRect().top
+                    );
                 });
 
-                SplitText.create(lead, {
-                    type: "words",
-                    autoSplit: true,
-                    onSplit(self) {
-                        return gsap
-                            .timeline({
-                                scrollTrigger: {
-                                    id: "receiptory-1-copy",
-                                    trigger: "#receiptory-1",
-                                    start: "top top",
-                                    end: "center top",
-                                    scrub: true,
-                                    invalidateOnRefresh: true,
-                                    // markers: import.meta.env.DEV,
-                                },
-                            })
-                            .to(self.words, {
-                                autoAlpha: 0,
-                                ease: "none",
-                                stagger: 0.05,
-                                duration: 1,
-                            })
-                            .set(imagine, { autoAlpha: 0 });
-                    },
+            const expandedCenterY = () => pinCenterY(true, false);
+            const fullestCenterY = () => pinCenterY(true, true);
+
+            // ── Initial state ─────────────────────────────────────────
+            // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
+            measureQrHeights();
+            gsap.set(imagine, { zIndex: 0 });
+            gsap.set(pin, { zIndex: 1 });
+
+            // ── receiptory-1: lead fades out, imagine stays ───────────
+
+            paragraphs.forEach((p) => {
+                ScrollTrigger.create({
+                    trigger: "#receiptory-1",
+                    start: "top top",
+                    end: "center top",
+                    pin: p,
+                    pinSpacing: false,
+                    invalidateOnRefresh: true,
+                    // markers: import.meta.env.DEV,
                 });
+            });
 
-                const receiptory2Paragraphs =
-                    gsap.utils.toArray<HTMLElement>("#receiptory-2 > p");
-                const [roundup, whatsAfter] = receiptory2Paragraphs;
+            SplitText.create(lead, {
+                type: "words",
+                autoSplit: true,
+                onSplit(self) {
+                    return gsap
+                        .timeline({
+                            scrollTrigger: {
+                                id: "receiptory-1-copy",
+                                trigger: "#receiptory-1",
+                                start: "top top",
+                                end: "center top",
+                                scrub: true,
+                                invalidateOnRefresh: true,
+                                // markers: import.meta.env.DEV,
+                            },
+                        })
+                        .to(self.words, {
+                            autoAlpha: 0,
+                            ease: "none",
+                            stagger: 0.05,
+                            duration: 1,
+                        })
+                        .set(imagine, { autoAlpha: 0 });
+                },
+            });
 
-                if (roundup instanceof HTMLElement) {
-                    const donation = gsap.utils.toArray<HTMLElement>(
-                        "[data-receipt-row='donation']",
+            // ── receiptory-2: roundup copy + donation highlight ───────
+            ScrollTrigger.create({
+                trigger: "#receiptory-2",
+                start: "top 25%",
+                onEnter: () => {
+                    donation.forEach((el) =>
+                        el.classList.add("text-verify-blue"),
                     );
-                    const donationAmount = document.querySelector(
-                        "dd[data-receipt-row='donation']",
-                    );
-
-                    ScrollTrigger.create({
-                        trigger: "#receiptory-2",
-                        start: "top 25%",
-                        onEnter: () => {
-                            donation.forEach((el) =>
-                                el.classList.add("text-verify-blue"),
-                            );
-
-                            if (donationAmount instanceof HTMLElement) {
-                                gsap.fromTo(
-                                    donationAmount,
-                                    { x: 0 },
-                                    {
-                                        keyframes: {
-                                            x: [-4, 4, -3, 3, -1, 0],
-                                        },
-                                        duration: 0.3,
-                                        ease: "none",
-                                    },
-                                );
-                            }
+                    gsap.fromTo(
+                        donationAmount,
+                        { x: 0 },
+                        {
+                            keyframes: { x: [-4, 4, -3, 3, -1, 0] },
+                            duration: 0.3,
+                            ease: "none",
                         },
-                        onLeaveBack: () => {
-                            donation.forEach((el) =>
-                                el.classList.remove("text-verify-blue"),
-                            );
-
-                            if (donationAmount instanceof HTMLElement) {
-                                gsap.set(donationAmount, { x: 0 });
-                            }
-                        },
-                    });
-
-                    ScrollTrigger.create({
-                        trigger: "#receiptory-2",
-                        start: "top top",
-                        end: "center top",
-                        pin: roundup,
-                        pinSpacing: false,
-                        invalidateOnRefresh: true,
-                        // markers: import.meta.env.DEV,
-                    });
-
-                    SplitText.create(roundup, {
-                        type: "words",
-                        autoSplit: true,
-                        onSplit(self) {
-                            gsap.set(self.words, { autoAlpha: 0 });
-
-                            const fadeIn = gsap.to(self.words, {
-                                autoAlpha: 1,
-                                ease: "none",
-                                stagger: { each: 0.05, from: "end" },
-                                duration: 1,
-                                scrollTrigger: {
-                                    id: "receiptory-2-copy-in",
-                                    trigger: "#receiptory-2",
-                                    start: "top center",
-                                    end: "top 25%",
-                                    scrub: true,
-                                    invalidateOnRefresh: true,
-                                    // markers: import.meta.env.DEV,
-                                },
-                            });
-
-                            const fadeOut = gsap.to(self.words, {
-                                autoAlpha: 0,
-                                ease: "none",
-                                stagger: { each: 0.05, from: "end" },
-                                duration: 1,
-                                scrollTrigger: {
-                                    id: "receiptory-2-copy-out",
-                                    trigger: "#receiptory-2",
-                                    start: "top top",
-                                    end: "center top",
-                                    scrub: true,
-                                    invalidateOnRefresh: true,
-                                    // markers: import.meta.env.DEV,
-                                },
-                            });
-
-                            return gsap
-                                .timeline()
-                                .add(fadeIn, 0)
-                                .add(fadeOut, 0);
-                        },
-                    });
-                }
-
-                if (whatsAfter instanceof HTMLElement) {
-                    ScrollTrigger.create({
-                        trigger: "#receiptory-3",
-                        start: "top center",
-                        onEnter: () => gsap.set(whatsAfter, { opacity: 0 }),
-                        onLeaveBack: () => gsap.set(whatsAfter, { opacity: 1 }),
-                        // markers: import.meta.env.DEV,
-                    });
-                }
-
-                const trackable = document.querySelector("#receiptory-3 > p");
-
-                if (trackable instanceof HTMLElement) {
-                    ScrollTrigger.create({
-                        trigger: "#receiptory-3",
-                        start: "top top",
-                        endTrigger: "#receiptory-4",
-                        end: "top top",
-                        pin: trackable,
-                        pinSpacing: false,
-                        invalidateOnRefresh: true,
-                        // markers: import.meta.env.DEV,
-                    });
-
-                    SplitText.create(trackable, {
-                        type: "words",
-                        autoSplit: true,
-                        onSplit(self) {
-                            gsap.set(self.words, { autoAlpha: 0 });
-
-                            const fadeIn = gsap.to(self.words, {
-                                autoAlpha: 1,
-                                ease: "none",
-                                stagger: { each: 0.05, from: "start" },
-                                duration: 1,
-                                scrollTrigger: {
-                                    id: "receiptory-3-copy-in",
-                                    trigger: "#receiptory-3",
-                                    start: "top 25%",
-                                    end: "top top",
-                                    scrub: true,
-                                    invalidateOnRefresh: true,
-                                    // markers: import.meta.env.DEV,
-                                },
-                            });
-
-                            const fadeOut = gsap.to(self.words, {
-                                autoAlpha: 0,
-                                ease: "none",
-                                stagger: { each: 0.05, from: "end" },
-                                duration: 1,
-                                scrollTrigger: {
-                                    id: "receiptory-3-copy-out",
-                                    trigger: "#receiptory-4",
-                                    start: "top center",
-                                    end: "top top",
-                                    scrub: true,
-                                    invalidateOnRefresh: true,
-                                    // markers: import.meta.env.DEV,
-                                },
-                            });
-
-                            return gsap
-                                .timeline()
-                                .add(fadeIn, 0)
-                                .add(fadeOut, 0);
-                        },
-                    });
-                }
-
-                /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
-                function measureReceiptAtRest(measure: () => number) {
-                    const prev = gsap.getProperty(receipt, "y");
-                    gsap.set(receipt, { y: 0 });
-                    const value = measure();
-                    gsap.set(receipt, { y: prev });
-                    return value;
-                }
-
-                // Layout gap SST.bottom → pin.bottom (pin bottom assumed on the fold).
-                const peekY = () =>
-                    measureReceiptAtRest(
-                        () =>
-                            pin.getBoundingClientRect().bottom -
-                            sst.getBoundingClientRect().bottom,
                     );
-
-                const centerY = () =>
-                    measureReceiptAtRest(
-                        () =>
-                            (window.innerHeight - pin.offsetHeight) / 2 -
-                            pin.getBoundingClientRect().top,
+                },
+                onLeaveBack: () => {
+                    donation.forEach((el) =>
+                        el.classList.remove("text-verify-blue"),
                     );
+                    gsap.set(donationAmount, { x: 0 });
+                },
+            });
 
-                function pinCenterY(includeQr: boolean, includeTag: boolean) {
-                    return measureReceiptAtRest(() => {
-                        const baseH = Number(
-                            pin.dataset.collapsedHeight || pin.offsetHeight,
-                        );
-                        const targetH =
-                            baseH +
-                            (includeQr && qr instanceof HTMLElement
-                                ? Number(qr.dataset.height || 0)
-                                : 0) +
-                            (includeTag && qrTag instanceof HTMLElement
-                                ? Number(qrTag.dataset.height || 0)
-                                : 0);
-                        return (
-                            (window.innerHeight - targetH) / 2 -
-                            pin.getBoundingClientRect().top
-                        );
-                    });
-                }
+            ScrollTrigger.create({
+                trigger: "#receiptory-2",
+                start: "top top",
+                end: "center top",
+                pin: roundup,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                // markers: import.meta.env.DEV,
+            });
 
-                const expandedCenterY = () => pinCenterY(true, false);
-                const fullestCenterY = () => pinCenterY(true, true);
+            SplitText.create(roundup, {
+                type: "words",
+                autoSplit: true,
+                onSplit(self) {
+                    gsap.set(self.words, { autoAlpha: 0 });
 
-                gsap.timeline({
-                    scrollTrigger: {
-                        id: "receipt-pin",
-                        trigger: "#receiptory-1",
-                        start: "top top",
-                        endTrigger: "#receiptory-2",
-                        end: "bottom bottom",
-                        pin: "#receipt-pin",
-                        pinSpacing: false,
-                        scrub: true,
-                        invalidateOnRefresh: true,
-                        // markers: import.meta.env.DEV,
-                    },
-                })
-                    .fromTo(
-                        receipt,
-                        { y: peekY },
-                        { y: centerY, ease: "none", duration: 1 },
-                    )
-                    .to({}, { duration: 1 });
-
-                gsap.timeline({
-                    scrollTrigger: {
-                        id: "receipt-pin-2",
-                        trigger: "#receiptory-2",
-                        start: "top top",
-                        endTrigger: "#receiptory-3",
-                        end: "top top",
-                        pin: "#receipt-pin",
-                        pinSpacing: false,
-                        scrub: true,
-                        invalidateOnRefresh: true,
-                        // markers: import.meta.env.DEV,
-                    },
-                }).to({}, { duration: 1 });
-
-                const pin3 = gsap.timeline({
-                    defaults: { duration: 0.3, ease: "power1.out" },
-                    scrollTrigger: {
-                        id: "receipt-pin-3",
-                        trigger: "#receiptory-3",
-                        start: "top top",
-                        endTrigger: "#receiptory-4",
-                        end: "top top",
-                        pin: "#receipt-pin",
-                        pinSpacing: false,
-                        toggleActions: "play none none reverse",
-                        invalidateOnRefresh: true,
-                        // markers: import.meta.env.DEV,
-                    },
-                });
-
-                if (qr instanceof HTMLElement) {
-                    pin3.fromTo(
-                        qr,
-                        { height: 0 },
-                        { height: () => Number(qr.dataset.height || 0) },
-                        0,
-                    );
-                }
-
-                pin3.fromTo(receipt, { y: centerY }, { y: expandedCenterY }, 0);
-
-                if (qrTag instanceof HTMLElement) {
-                    const tagOpen = gsap.timeline({
-                        defaults: { duration: 0.3, ease: "power1.out" },
+                    const fadeIn = gsap.to(self.words, {
+                        autoAlpha: 1,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "end" },
+                        duration: 1,
                         scrollTrigger: {
-                            id: "receipt-qr-tag",
-                            trigger: "#receiptory-4",
+                            id: "receiptory-2-copy-in",
+                            trigger: "#receiptory-2",
                             start: "top center",
-                            toggleActions: "play none none reverse",
+                            end: "top 25%",
+                            scrub: true,
                             invalidateOnRefresh: true,
                             // markers: import.meta.env.DEV,
                         },
                     });
 
-                    tagOpen.fromTo(
-                        qrTag,
-                        { height: 0 },
-                        {
-                            height: () => Number(qrTag.dataset.height || 0),
+                    const fadeOut = gsap.to(self.words, {
+                        autoAlpha: 0,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "end" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-2-copy-out",
+                            trigger: "#receiptory-2",
+                            start: "top top",
+                            end: "center top",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
                         },
-                        0,
-                    );
+                    });
 
-                    tagOpen.to(receipt, { y: fullestCenterY }, 0);
-                }
+                    return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+                },
+            });
 
-                Promise.all([
-                    document.fonts.ready,
-                    document.readyState === "complete"
-                        ? Promise.resolve()
-                        : new Promise<void>((resolve) =>
-                              window.addEventListener("load", () => resolve(), {
-                                  once: true,
-                              }),
-                          ),
-                ]).then(() => {
-                    measureAndCollapseQr();
-                    ScrollTrigger.refresh();
-                });
-            }, section);
+            ScrollTrigger.create({
+                trigger: "#receiptory-3",
+                start: "top center",
+                onEnter: () => gsap.set(whatsAfter, { opacity: 0 }),
+                onLeaveBack: () => gsap.set(whatsAfter, { opacity: 1 }),
+                // markers: import.meta.env.DEV,
+            });
 
-            return () => ctx.revert();
-        });
-    }
+            // ── receiptory-3: trackable copy ──────────────────────────
+            ScrollTrigger.create({
+                trigger: "#receiptory-3",
+                start: "top top",
+                endTrigger: "#receiptory-4",
+                end: "top top",
+                pin: trackable,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                // markers: import.meta.env.DEV,
+            });
+
+            SplitText.create(trackable, {
+                type: "words",
+                autoSplit: true,
+                onSplit(self) {
+                    gsap.set(self.words, { autoAlpha: 0 });
+
+                    const fadeIn = gsap.to(self.words, {
+                        autoAlpha: 1,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "start" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-3-copy-in",
+                            trigger: "#receiptory-3",
+                            start: "top 25%",
+                            end: "top top",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    const fadeOut = gsap.to(self.words, {
+                        autoAlpha: 0,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "end" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-3-copy-out",
+                            trigger: "#receiptory-4",
+                            start: "top center",
+                            end: "top top",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+                },
+            });
+
+            // ── Receipt pin: peek → center → hold ─────────────────────
+            gsap.timeline({
+                scrollTrigger: {
+                    id: "receipt-pin",
+                    trigger: "#receiptory-1",
+                    start: "top top",
+                    endTrigger: "#receiptory-2",
+                    end: "bottom bottom",
+                    pin: "#receipt-pin",
+                    pinSpacing: false,
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                    // markers: import.meta.env.DEV,
+                },
+            })
+                .fromTo(
+                    receipt,
+                    { y: peekY },
+                    { y: centerY, ease: "none", duration: 1 },
+                )
+                .to({}, { duration: 1 });
+
+            gsap.timeline({
+                scrollTrigger: {
+                    id: "receipt-pin-2",
+                    trigger: "#receiptory-2",
+                    start: "top top",
+                    endTrigger: "#receiptory-3",
+                    end: "top top",
+                    pin: "#receipt-pin",
+                    pinSpacing: false,
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                    // markers: import.meta.env.DEV,
+                },
+            }).to({}, { duration: 1 });
+
+            // ── Receipt pin: open QR, recenter ────────────────────────
+            const pin3 = gsap.timeline({
+                defaults: { duration: 0.3, ease: "power1.out" },
+                scrollTrigger: {
+                    id: "receipt-pin-3",
+                    trigger: "#receiptory-3",
+                    start: "top top",
+                    endTrigger: "#receiptory-4",
+                    end: "top top",
+                    pin: "#receipt-pin",
+                    pinSpacing: false,
+                    toggleActions: "play none none reverse",
+                    invalidateOnRefresh: true,
+                    // markers: import.meta.env.DEV,
+                },
+            });
+
+            pin3.fromTo(
+                qr,
+                { height: 0 },
+                { height: () => Number(qr.dataset.height || 0) },
+                0,
+            );
+            pin3.fromTo(receipt, { y: centerY }, { y: expandedCenterY }, 0);
+
+            // ── Receipt pin: open QR tag, recenter ────────────────────
+            const tagOpen = gsap.timeline({
+                defaults: { duration: 0.3, ease: "power1.out" },
+                scrollTrigger: {
+                    id: "receipt-qr-tag",
+                    trigger: "#receiptory-4",
+                    start: "top center",
+                    toggleActions: "play none none reverse",
+                    invalidateOnRefresh: true,
+                    // markers: import.meta.env.DEV,
+                },
+            });
+
+            tagOpen.fromTo(
+                qrTag,
+                { height: 0 },
+                { height: () => Number(qrTag.dataset.height || 0) },
+                0,
+            );
+            tagOpen.to(receipt, { y: fullestCenterY }, 0);
+
+            // ── Boot: peek in place, then fade in (avoids translateY jump)
+            gsap.set(receipt, { y: peekY, autoAlpha: 0 });
+            gsap.to(receipt, { autoAlpha: 1, duration: 0.3, ease: "power1.out" });
+
+            // Remeasure after fonts (tag line-height can shift).
+            document.fonts.ready.then(() => {
+                measureQrHeights();
+                ScrollTrigger.refresh();
+            });
+        }, section);
+
+        return () => ctx.revert();
+    });
 </script>
