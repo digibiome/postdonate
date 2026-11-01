@@ -105,10 +105,14 @@ import Figureceipt from "../components/figureceipt.astro";
                 (window.innerHeight - pin.offsetHeight) / 2 -
                 pin.getBoundingClientRect().top;
 
-            /** y that places receipt top just below pinned trackable copy. */
+            /**
+             * y that places receipt top just below pinned trackable copy.
+             * Use height, not live bottom — scrub invalidateOnRefresh runs at
+             * arbitrary scrollY, when trackable is still in-flow far below.
+             * Pinned trackable sits at top:0, so bottom ≡ offsetHeight.
+             */
             const belowTrackableY = () =>
-                trackable.getBoundingClientRect().bottom -
-                pin.getBoundingClientRect().top;
+                trackable.offsetHeight - pin.getBoundingClientRect().top;
 
             /**
              * Svg center offset from pin top when receipt y=0 and QR is open.
