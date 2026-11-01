@@ -1,0 +1,74 @@
+---
+
+---
+
+<figure id="receipt-pin" class="font-receipt max-w-xs self-center text-base">
+    <article id="receipt" class="*:px-3 *:py-4 *:bg-stone-100">
+        <header>
+            <hgroup class="flex justify-between">
+                <h3 class="font-bold">McGyver</h3>
+                <p>Mutiara Damansara</p>
+            </hgroup>
+            <p class="flex justify-between">
+                <span>Order</span>
+                <span>No: 54</span>
+            </p>
+        </header>
+        <dl
+            class="grid grid-cols-[1fr_auto] [&>dd]:text-right [&>dt]:font-bold"
+        >
+            <dt>McBurgher Set</dt>
+            <dd>16.90</dd>
+            <dt>McWhurries</dt>
+            <dd>4.60</dd>
+        </dl>
+        <footer>
+            <dl class="grid grid-cols-[1fr_auto] [&>dd]:text-right -mt-6">
+                <dt data-receipt-row="sst">SST (8%)</dt>
+                <dd data-receipt-row="sst">1.72</dd>
+                <dt>Donation</dt>
+                <dd>0.08</dd>
+                <dt>Total</dt>
+                <dd>23.30</dd>
+            </dl>
+        </footer>
+    </article>
+    <figcaption class="sr-only">
+        A receipt from McGyver with a donation to a charity
+    </figcaption>
+</figure>
+
+<style>
+    #receipt {
+        --receipt-tooth: 6px;
+        --receipt-tile: calc(var(--receipt-tooth) * 2);
+        --adjacent-tooth: calc(var(--receipt-tooth) * sin(45deg));
+    }
+
+    #receipt::before,
+    #receipt::after {
+        content: "";
+        display: block;
+        height: var(--receipt-tooth);
+        background-repeat: repeat-x;
+        background-size: var(--receipt-tile) var(--receipt-tooth);
+        background-image:
+            linear-gradient(
+                -45deg,
+                var(--color-stone-100) var(--adjacent-tooth),
+                transparent var(--adjacent-tooth)
+            ),
+            linear-gradient(
+                45deg,
+                var(--color-stone-100) var(--adjacent-tooth),
+                transparent var(--adjacent-tooth)
+            );
+        background-position:
+            calc(-1 * var(--receipt-tooth)) 0,
+            var(--receipt-tooth) 0;
+    }
+
+    #receipt::after {
+        transform: scaleY(-1);
+    }
+</style>

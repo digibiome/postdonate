@@ -1,0 +1,113 @@
+---
+import Figureceipt from "../components/figureceipt.astro";
+---
+
+<section id="receiptory">
+    <div id="receiptory-1" class="min-h-svh flex flex-col">
+        <h2 class="sr-only">What is DonAid Verify</h2>
+        <p class="px-3 py-4 text-center">
+            <span class="block pt-3 pb-2 sm:inline font-brand font-bold"
+                >DonAid Verify
+            </span> is a global audit trail for <br
+                class="hidden sm:block"
+            />low denomination donations to charity
+        </p>
+        <p
+            class="font-narrative text-3xl px-3 py-4 grow inline-grid place-items-center-safe text-center"
+        >
+            Imagine this:
+        </p>
+        <Figureceipt />
+    </div>
+    <div id="receiptory-2" class="min-h-svh flex flex-col justify-between">
+        <p class="px-3 py-4 text-center">
+            You’ve just rounded up<br class="hidden sm:block" /> your order for a
+            <span class="text-verify-blue"> charity donation</span>
+        </p>
+        <p class="px-3 py-4 text-center">What's after that?</p>
+    </div>
+    <div id="receiptory-3" class="min-h-svh flex flex-col">
+        <p class="px-3 py-4 text-center">
+            <span class="block pt-3 pb-2 sm:inline font-brand font-bold"
+                >DonAid Verify</span
+            ><br class="hidden sm:block" /> tags every donation<br
+                class="hidden sm:block"
+            /> making it trackable
+        </p>
+    </div>
+    <div id="receiptory-4" class="min-h-svh flex flex-col justify-end">
+        <p class="px-3 py-4 text-center">
+            Now the donation is not lost in the void
+        </p>
+    </div>
+</section>
+
+<script>
+    import gsap from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const section = document.querySelector("#receiptory");
+
+    if (section instanceof HTMLElement) {
+        gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+            const ctx = gsap.context(() => {
+                const pin = document.querySelector("#receipt-pin");
+                const receipt = document.querySelector("#receipt");
+                const sst = document.querySelector("[data-receipt-row='sst']");
+
+                if (!(pin instanceof HTMLElement) || !(receipt instanceof HTMLElement) || !(sst instanceof HTMLElement)) {
+                    return;
+                }
+
+                /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
+                function withReceiptYZero(measure: () => number) {
+                    const prev = gsap.getProperty(receipt, "y");
+                    gsap.set(receipt, { y: 0 });
+                    const value = measure();
+                    gsap.set(receipt, { y: prev });
+                    return value;
+                }
+
+                // Layout gap SST.bottom → pin.bottom (pin bottom assumed on the fold).
+                const peekY = () =>
+                    withReceiptYZero(
+                        () =>
+                            pin.getBoundingClientRect().bottom -
+                            sst.getBoundingClientRect().bottom,
+                    );
+
+                const centerY = () =>
+                    withReceiptYZero(() => {
+                        const pinRect = pin.getBoundingClientRect();
+                        const sstRect = sst.getBoundingClientRect();
+                        const peekH = sstRect.bottom - pinRect.top;
+                        return (window.innerHeight - peekH) / 2 - pinRect.top;
+                    });
+
+                gsap
+                    .timeline({
+                        scrollTrigger: {
+                            id: "receipt-pin",
+                            trigger: "#receiptory-1",
+                            start: "top top",
+                            endTrigger: "#receiptory-2",
+                            end: "bottom bottom",
+                            pin: "#receipt-pin",
+                            pinSpacing: false,
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            markers: import.meta.env.DEV,
+                        },
+                    })
+                    .fromTo(receipt, { y: peekY }, { y: centerY, ease: "none", duration: 1 })
+                    .to({}, { duration: 1 });
+
+                document.fonts.ready.then(() => ScrollTrigger.refresh());
+            }, section);
+
+            return () => ctx.revert();
+        });
+    }
+</script>
