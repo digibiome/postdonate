@@ -29,7 +29,8 @@ import Figureceipt from "../components/figureceipt.astro";
     </div>
     <div id="receiptory-3" class="min-h-svh flex flex-col">
         <p class="px-3 py-4 text-center">
-            <span class="block pt-3 pb-2 sm:inline font-brand font-bold"
+            <span
+                class="block pt-3 pb-2 sm:inline text-verify-blue font-brand font-bold"
                 >DonAid Verify</span
             ><br class="hidden sm:block" /> tags every donation<br
                 class="hidden sm:block"
@@ -221,6 +222,65 @@ import Figureceipt from "../components/figureceipt.astro";
                         onEnter: () => gsap.set(whatsAfter, { opacity: 0 }),
                         onLeaveBack: () => gsap.set(whatsAfter, { opacity: 1 }),
                         // markers: import.meta.env.DEV,
+                    });
+                }
+
+                const trackable = document.querySelector("#receiptory-3 > p");
+
+                if (trackable instanceof HTMLElement) {
+                    ScrollTrigger.create({
+                        trigger: "#receiptory-3",
+                        start: "top top",
+                        end: "center top",
+                        pin: trackable,
+                        pinSpacing: false,
+                        invalidateOnRefresh: true,
+                        // markers: import.meta.env.DEV,
+                    });
+
+                    SplitText.create(trackable, {
+                        type: "words",
+                        autoSplit: true,
+                        onSplit(self) {
+                            gsap.set(self.words, { autoAlpha: 0 });
+
+                            const fadeIn = gsap.to(self.words, {
+                                autoAlpha: 1,
+                                ease: "none",
+                                stagger: { each: 0.05, from: "end" },
+                                duration: 1,
+                                scrollTrigger: {
+                                    id: "receiptory-3-copy-in",
+                                    trigger: "#receiptory-3",
+                                    start: "top center",
+                                    end: "top 25%",
+                                    scrub: true,
+                                    invalidateOnRefresh: true,
+                                    // markers: import.meta.env.DEV,
+                                },
+                            });
+
+                            const fadeOut = gsap.to(self.words, {
+                                autoAlpha: 0,
+                                ease: "none",
+                                stagger: { each: 0.05, from: "end" },
+                                duration: 1,
+                                scrollTrigger: {
+                                    id: "receiptory-3-copy-out",
+                                    trigger: "#receiptory-3",
+                                    start: "top top",
+                                    end: "center top",
+                                    scrub: true,
+                                    invalidateOnRefresh: true,
+                                    // markers: import.meta.env.DEV,
+                                },
+                            });
+
+                            return gsap
+                                .timeline()
+                                .add(fadeIn, 0)
+                                .add(fadeOut, 0);
+                        },
                     });
                 }
 
