@@ -58,9 +58,8 @@ import Figureceipt from "../components/figureceipt.astro";
                 const pin = document.querySelector("#receipt-pin");
                 const receipt = document.querySelector("#receipt");
                 const sst = document.querySelector("[data-receipt-row='sst']");
-                const paragraphs = gsap.utils.toArray<HTMLElement>(
-                    "#receiptory-1 > p",
-                );
+                const paragraphs =
+                    gsap.utils.toArray<HTMLElement>("#receiptory-1 > p");
                 const [lead, imagine] = paragraphs;
 
                 if (
@@ -84,7 +83,7 @@ import Figureceipt from "../components/figureceipt.astro";
                         pin: p,
                         pinSpacing: false,
                         invalidateOnRefresh: true,
-                        markers: import.meta.env.DEV,
+                        // markers: import.meta.env.DEV,
                     });
                 });
 
@@ -101,7 +100,7 @@ import Figureceipt from "../components/figureceipt.astro";
                                     end: "center top",
                                     scrub: true,
                                     invalidateOnRefresh: true,
-                                    markers: import.meta.env.DEV,
+                                    // markers: import.meta.env.DEV,
                                 },
                             })
                             .to(self.words, {
@@ -113,6 +112,67 @@ import Figureceipt from "../components/figureceipt.astro";
                             .set(imagine, { autoAlpha: 0 });
                     },
                 });
+
+                const roundup = document.querySelector(
+                    "#receiptory-2 > p:nth-of-type(1)",
+                );
+
+                if (roundup instanceof HTMLElement) {
+                    ScrollTrigger.create({
+                        trigger: "#receiptory-2",
+                        start: "top top",
+                        end: "center top",
+                        pin: roundup,
+                        pinSpacing: false,
+                        invalidateOnRefresh: true,
+                        // markers: import.meta.env.DEV,
+                    });
+
+                    SplitText.create(roundup, {
+                        type: "words",
+                        autoSplit: true,
+                        onSplit(self) {
+                            gsap.set(self.words, { autoAlpha: 0 });
+
+                            const fadeIn = gsap.to(self.words, {
+                                autoAlpha: 1,
+                                ease: "none",
+                                stagger: { each: 0.05, from: "end" },
+                                duration: 1,
+                                scrollTrigger: {
+                                    id: "receiptory-2-copy-in",
+                                    trigger: "#receiptory-2",
+                                    start: "top center",
+                                    end: "top 25%",
+                                    scrub: true,
+                                    invalidateOnRefresh: true,
+                                    // markers: import.meta.env.DEV,
+                                },
+                            });
+
+                            const fadeOut = gsap.to(self.words, {
+                                autoAlpha: 0,
+                                ease: "none",
+                                stagger: { each: 0.05, from: "end" },
+                                duration: 1,
+                                scrollTrigger: {
+                                    id: "receiptory-2-copy-out",
+                                    trigger: "#receiptory-2",
+                                    start: "top top",
+                                    end: "center top",
+                                    scrub: true,
+                                    invalidateOnRefresh: true,
+                                    // markers: import.meta.env.DEV,
+                                },
+                            });
+
+                            return gsap
+                                .timeline()
+                                .add(fadeIn, 0)
+                                .add(fadeOut, 0);
+                        },
+                    });
+                }
 
                 /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
                 function measureReceiptAtRest(measure: () => number) {
