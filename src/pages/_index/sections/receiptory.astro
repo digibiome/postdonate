@@ -62,7 +62,7 @@ import Figureceipt from "../components/figureceipt.astro";
                 }
 
                 /** Measure with receipt y cleared so transforms don't skew pin vs SST. */
-                function withReceiptYZero(measure: () => number) {
+                function measureReceiptAtRest(measure: () => number) {
                     const prev = gsap.getProperty(receipt, "y");
                     gsap.set(receipt, { y: 0 });
                     const value = measure();
@@ -72,14 +72,14 @@ import Figureceipt from "../components/figureceipt.astro";
 
                 // Layout gap SST.bottom → pin.bottom (pin bottom assumed on the fold).
                 const peekY = () =>
-                    withReceiptYZero(
+                    measureReceiptAtRest(
                         () =>
                             pin.getBoundingClientRect().bottom -
                             sst.getBoundingClientRect().bottom,
                     );
 
                 const centerY = () =>
-                    withReceiptYZero(() => {
+                    measureReceiptAtRest(() => {
                         const pinRect = pin.getBoundingClientRect();
                         const sstRect = sst.getBoundingClientRect();
                         const peekH = sstRect.bottom - pinRect.top;
