@@ -20,12 +20,15 @@ import Figureceipt from "../components/figureceipt.astro";
         </p>
         <Figureceipt />
     </div>
-    <div id="receiptory-2" class="min-h-svh flex flex-col justify-between">
-        <p class="px-3 py-4">
+    <div
+        id="receiptory-2"
+        class="min-h-svh grid grid-rows-2 gap-y-[length:var(--receipt-collapsed-h,0px)]"
+    >
+        <p class="px-3 py-4 place-self-center">
             You’ve just rounded up<br class="hidden sm:block" /> your order for a
             <span class="text-verify-blue"> charity donation</span>
         </p>
-        <p class="px-3 py-4">What's after that?</p>
+        <p class="px-3 py-4 place-self-center row-start-2">What's after that?</p>
     </div>
     <div id="receiptory-3" class="min-h-svh flex flex-col">
         <p class="px-3 py-4">
@@ -72,6 +75,7 @@ import Figureceipt from "../components/figureceipt.astro";
 
             const paragraphs = $("#receiptory-1 > p", 2);
             const [lead, imagine] = paragraphs;
+            const receiptory2 = $("#receiptory-2");
             const [roundup, whatsAfter] = $("#receiptory-2 > p", 2);
             const trackable = $("#receiptory-3 > p");
             const notLost = $("#receiptory-4 > p");
@@ -86,6 +90,15 @@ import Figureceipt from "../components/figureceipt.astro";
             }
 
             const measureQrHeight = () => measureOpenHeight(qr);
+
+            /** Row-gap for #receiptory-2 so copy sits mid-gap around centered collapsed receipt. */
+            const measureCollapsedReceiptGap = () => {
+                // QR must be closed; offsetHeight mirrors centerY’s pin height.
+                receiptory2.style.setProperty(
+                    "--receipt-collapsed-h",
+                    `${pin.offsetHeight}px`,
+                );
+            };
 
             const receiptY = () => Number(gsap.getProperty(receipt, "y")) || 0;
 
@@ -142,6 +155,7 @@ import Figureceipt from "../components/figureceipt.astro";
             // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
             measureQrHeight();
             measureQrSvgRest();
+            measureCollapsedReceiptGap();
             // Fixed to viewport midline — pin collapses the absolute box.
             gsap.set(imagine, {
                 position: "fixed",
@@ -227,6 +241,18 @@ import Figureceipt from "../components/figureceipt.astro";
                 // markers: import.meta.env.DEV,
             });
 
+            // Hold through expand fade-out (roundup unpins earlier at center top).
+            ScrollTrigger.create({
+                trigger: "#receiptory-2",
+                start: "top top",
+                endTrigger: "#receiptory-3",
+                end: "top top",
+                pin: whatsAfter,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                // markers: import.meta.env.DEV,
+            });
+
             SplitText.create(roundup, {
                 type: "words",
                 autoSplit: true,
@@ -236,13 +262,18 @@ import Figureceipt from "../components/figureceipt.astro";
                     const fadeIn = gsap.to(self.words, {
                         autoAlpha: 1,
                         ease: "none",
-                        stagger: { each: 0.05, from: "end" },
+                        stagger: { each: 0.05, from: "start" },
                         duration: 1,
                         scrollTrigger: {
                             id: "receiptory-2-copy-in",
-                            trigger: "#receiptory-2",
-                            start: "top center",
-                            end: "top 25%",
+                            // Start when roundup top meets centered collapsed receipt top.
+                            // End must be later in scroll than start — "top 25%" on the
+                            // section fires before that (inverted → no fade).
+                            trigger: roundup,
+                            start: () =>
+                                `top ${(window.innerHeight - pin.offsetHeight) / 2}`,
+                            endTrigger: "#receiptory-2",
+                            end: "top top",
                             scrub: true,
                             invalidateOnRefresh: true,
                             // markers: import.meta.env.DEV,
@@ -269,12 +300,47 @@ import Figureceipt from "../components/figureceipt.astro";
                 },
             });
 
-            ScrollTrigger.create({
-                trigger: "#receiptory-3",
-                start: "top center",
-                onEnter: () => gsap.set(whatsAfter, { opacity: 0 }),
-                onLeaveBack: () => gsap.set(whatsAfter, { opacity: 1 }),
-                // markers: import.meta.env.DEV,
+            SplitText.create(whatsAfter, {
+                type: "words",
+                autoSplit: true,
+                onSplit(self) {
+                    gsap.set(self.words, { autoAlpha: 0 });
+
+                    const fadeIn = gsap.to(self.words, {
+                        autoAlpha: 1,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "start" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-2-after-in",
+                            trigger: "#receiptory-2",
+                            start: "top top",
+                            end: "center top",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    // Same window as receipt QR expand (receipt-pin-3).
+                    const fadeOut = gsap.to(self.words, {
+                        autoAlpha: 0,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "end" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-2-after-out",
+                            trigger: "#receiptory-3",
+                            start: "top center",
+                            end: "top top",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+                },
             });
 
             // ── receiptory-3: trackable copy ──────────────────────────
@@ -529,6 +595,7 @@ import Figureceipt from "../components/figureceipt.astro";
             document.fonts.ready.then(() => {
                 measureQrHeight();
                 measureQrSvgRest();
+                measureCollapsedReceiptGap();
                 ScrollTrigger.refresh();
             });
         }, section);
