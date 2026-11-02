@@ -10,9 +10,11 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 `--host` only exposes the app on the VM/LAN. Phones and other machines outside that network still need the preview tunnel below.
 
-## UI preview (required after UI changes)
+## UI preview (remote agents only)
 
-After any visual / layout / motion / styling change (or when the user asks to see the UI), expose a **password-gated public preview** and share the URL + credentials in the reply. Do not stop at localhost-only screenshots when a phone or remote check is useful.
+On the user’s local machine, do **not** start the preview tunnel — they already have localhost / LAN. Use the tunnel only when running as a **remote agent** (or when the user explicitly asks for a phone/public preview).
+
+After any visual / layout / motion / styling change in a remote session (or when the user asks to see the UI remotely), expose a **password-gated public preview** and share the URL + credentials in the reply.
 
 Run:
 

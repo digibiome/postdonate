@@ -40,7 +40,7 @@ import Figureceipt from "../components/figureceipt.astro";
             /> making it trackable
         </p>
     </div>
-    <div id="receiptory-4" class="min-h-svh flex flex-col justify-end">
+    <div id="receiptory-4" class="min-h-[50svh] flex flex-col justify-end">
         <p class="px-3 py-4">Now the donation is not lost in the void</p>
     </div>
     <div id="receiptory-5" class="min-h-svh flex flex-col justify-between">
@@ -398,25 +398,58 @@ import Figureceipt from "../components/figureceipt.astro";
             });
 
             // ── receiptory-4: not-lost copy ───────────────────────────
+            // Fade in as the half-svh section fills the viewport, then hold
+            // through receiptory-5 approach until the fade-out window.
+            ScrollTrigger.create({
+                trigger: "#receiptory-4",
+                start: "bottom bottom",
+                endTrigger: "#receiptory-5",
+                end: "top 25%",
+                pin: notLost,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                // markers: import.meta.env.DEV,
+            });
+
             SplitText.create(notLost, {
                 type: "words",
                 autoSplit: true,
                 onSplit(self) {
-                    return gsap.to(self.words, {
+                    gsap.set(self.words, { autoAlpha: 0 });
+
+                    const fadeIn = gsap.to(self.words, {
+                        autoAlpha: 1,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "start" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-4-copy-in",
+                            trigger: "#receiptory-4",
+                            start: "top bottom",
+                            end: "bottom bottom",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    const fadeOut = gsap.to(self.words, {
                         autoAlpha: 0,
                         ease: "none",
                         stagger: { each: 0.05, from: "end" },
                         duration: 1,
                         scrollTrigger: {
                             id: "receiptory-4-copy-out",
-                            trigger: "#receiptory-4",
-                            start: "bottom bottom",
-                            end: "bottom 75%",
+                            trigger: "#receiptory-5",
+                            start: "top 75%",
+                            end: "top 25%",
                             scrub: true,
                             invalidateOnRefresh: true,
                             // markers: import.meta.env.DEV,
                         },
                     });
+
+                    return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
                 },
             });
 
@@ -545,7 +578,7 @@ import Figureceipt from "../components/figureceipt.astro";
                 );
 
             // ── Scrub QR svg to center as receiptory-4 fills the viewport ──
-            // top bottom → bottom bottom ≈ 1 svh (top top → bottom bottom is ~0).
+            // top bottom → bottom bottom ≈ 0.5 svh (section is min-h-[50svh]).
             // Pin-2 still holds through receiptory-5 bottom center.
             gsap.fromTo(
                 receipt,
