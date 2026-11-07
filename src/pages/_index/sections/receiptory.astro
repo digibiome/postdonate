@@ -43,9 +43,14 @@ import Figureceipt from "../components/figureceipt.astro";
     <div id="receiptory-4" class="min-h-[50svh] flex flex-col justify-end">
         <p class="px-3 py-4">Now the donation is not lost in the void</p>
     </div>
-    <div id="receiptory-5" class="min-h-svh flex flex-col justify-between">
-        <p class="px-3 py-4">Scan the QR code</p>
-        <p class="px-3 py-4">See the money arrive</p>
+    <div
+        id="receiptory-5"
+        class="min-h-svh grid grid-rows-2 gap-y-[length:var(--receipt-collapsed-h,0px)]"
+    >
+        <p class="px-3 py-4 place-self-center">Scan the QR code</p>
+        <p class="px-3 py-4 place-self-center row-start-2">
+            See the money arrive
+        </p>
     </div>
 </section>
 
@@ -75,7 +80,6 @@ import Figureceipt from "../components/figureceipt.astro";
 
             const paragraphs = $("#receiptory-1 > p", 2);
             const [lead, imagine] = paragraphs;
-            const receiptory2 = $("#receiptory-2");
             const [roundup, whatsAfter] = $("#receiptory-2 > p", 2);
             const trackable = $("#receiptory-3 > p");
             const notLost = $("#receiptory-4 > p");
@@ -91,10 +95,10 @@ import Figureceipt from "../components/figureceipt.astro";
 
             const measureQrHeight = () => measureOpenHeight(qr);
 
-            /** Row-gap for #receiptory-2 so copy sits mid-gap around centered collapsed receipt. */
+            /** Row-gap for #receiptory-2 / #receiptory-5 mid-gap around centered collapsed receipt. */
             const measureCollapsedReceiptGap = () => {
                 // QR must be closed; offsetHeight mirrors centerY’s pin height.
-                receiptory2.style.setProperty(
+                section.style.setProperty(
                     "--receipt-collapsed-h",
                     `${pin.offsetHeight}px`,
                 );
@@ -453,12 +457,23 @@ import Figureceipt from "../components/figureceipt.astro";
                 },
             });
 
-            // ── receiptory-5: scan copy ───────────────────────────────
+            // ── receiptory-5: scan + seeArrive (mirrors roundup / whatsAfter) ──
+            ScrollTrigger.create({
+                trigger: "#receiptory-5",
+                start: "top top",
+                end: "center top",
+                pin: scan,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                // markers: import.meta.env.DEV,
+            });
+
+            // Hold through late fade-out (scan unpins earlier at center top).
             ScrollTrigger.create({
                 trigger: "#receiptory-5",
                 start: "top top",
                 end: "bottom 75%",
-                pin: scan,
+                pin: seeArrive,
                 pinSpacing: false,
                 invalidateOnRefresh: true,
                 // markers: import.meta.env.DEV,
@@ -470,7 +485,7 @@ import Figureceipt from "../components/figureceipt.astro";
                 onSplit(self) {
                     gsap.set(self.words, { autoAlpha: 0 });
 
-                    return gsap.to(self.words, {
+                    const fadeIn = gsap.to(self.words, {
                         autoAlpha: 1,
                         ease: "none",
                         stagger: { each: 0.05, from: "start" },
@@ -479,12 +494,30 @@ import Figureceipt from "../components/figureceipt.astro";
                             id: "receiptory-5-scan-in",
                             trigger: "#receiptory-5",
                             start: "top center",
-                            end: "top 25%",
+                            end: "top top",
                             scrub: true,
                             invalidateOnRefresh: true,
                             // markers: import.meta.env.DEV,
                         },
                     });
+
+                    const fadeOut = gsap.to(self.words, {
+                        autoAlpha: 0,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "end" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-5-scan-out",
+                            trigger: "#receiptory-5",
+                            start: "top top",
+                            end: "center top",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
                 },
             });
 
@@ -492,7 +525,25 @@ import Figureceipt from "../components/figureceipt.astro";
                 type: "words",
                 autoSplit: true,
                 onSplit(self) {
-                    return gsap.to(self.words, {
+                    gsap.set(self.words, { autoAlpha: 0 });
+
+                    const fadeIn = gsap.to(self.words, {
+                        autoAlpha: 1,
+                        ease: "none",
+                        stagger: { each: 0.05, from: "start" },
+                        duration: 1,
+                        scrollTrigger: {
+                            id: "receiptory-5-arrive-in",
+                            trigger: "#receiptory-5",
+                            start: "top top",
+                            end: "center top",
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                            // markers: import.meta.env.DEV,
+                        },
+                    });
+
+                    const fadeOut = gsap.to(self.words, {
                         autoAlpha: 0,
                         ease: "none",
                         stagger: { each: 0.05, from: "end" },
@@ -507,6 +558,8 @@ import Figureceipt from "../components/figureceipt.astro";
                             // markers: import.meta.env.DEV,
                         },
                     });
+
+                    return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
                 },
             });
 
