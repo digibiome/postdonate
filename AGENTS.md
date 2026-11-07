@@ -1,14 +1,36 @@
+# DonAid
+
+Single-page scrollytelling site for DonAid Verify. Astro 7 + Tailwind v4 + GSAP (ScrollTrigger, SplitText), deployed to Cloudflare Workers. Package manager is pnpm.
+
 ## Development
 
 When starting the dev server, use background mode with host binding so local proxies can reach it:
 
 ```
-astro dev --background --host 0.0.0.0
+pnpm exec astro dev --background --host 0.0.0.0
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Manage the background server with `pnpm exec astro dev stop`, `status`, and `logs`.
 
 `--host` only exposes the app on the VM/LAN. Phones and other machines outside that network still need the preview tunnel below.
+
+Before finishing a change, run:
+
+```
+pnpm run format && pnpm run check && pnpm run build
+```
+
+Formatting is Prettier with default options plus `prettier-plugin-astro` (2-space indent). Don't hand-tune indentation or add Prettier options; the user also edits in VS Code/Cursor with format-on-save using the same config.
+
+## Git workflow
+
+- Never commit to `main`. Before the first edit of a task, create a branch named `claude/<short-topic>` from an up-to-date `main`.
+- One branch per task; commit there and open a PR into `main` when the user asks.
+- Commit messages: a short imperative subject line (≤ 72 chars), then a body explaining what changed and why if it isn't obvious.
+
+## Plan before building
+
+Before writing code for a new section, component, or a non-trivial animation change, give the user a short plan (files to add/change, proposed names, scene breakdown) and wait for confirmation. In plan mode, put this in the plan.
 
 ## UI preview (remote agents only)
 
@@ -33,10 +55,46 @@ Paste those three values into the chat so the user can open the preview on their
 
 Quick tunnels are temporary (no uptime guarantee). Fine for review; not a substitute for deploy.
 
+## Structure
+
+- `src/pages/index.astro` — page shell only: `<head>`, global CSS import, and the ordered list of sections inside `<main>`. No logic.
+- Page-private code lives beside its route in an underscore folder, `src/pages/_<route>/` (e.g. `src/pages/_index/`). The `_` prefix keeps Astro from routing it.
+  - `sections/` — full-viewport parts of the page (`min-h-svh`), each owning its markup and its animation `<script>`.
+  - `components/` — pieces used inside that page's sections.
+- `src/components/` — only for components shared by more than one page. Anything used by a single page stays in that page's `_<route>/` folder; promote it here when a second page needs it.
+- `src/scripts/` — shared client-side TypeScript helpers.
+- Client scripts: one `<script>` per section, kept in that section's `.astro` file (Astro bundles and dedupes these as modules). If a script grows past one screen of shared helpers, or the logic is reused, move the helpers into `src/scripts/` and import them; keep the section's `<script>` to wiring elements to timelines. Use `<script is:inline>` only for something that must run before render, which is rare.
+- `src/styles/global.css` — Tailwind `@theme` tokens (colours, fonts, animations) and `@utility` classes. Add new design tokens here; don't inline hex values or font stacks.
+- `public/assets/<feature>/` — static SVGs and images.
+- Import via the `@/` alias (`@/pages/_index/...`, `@/scripts/...`), not relative `../` paths.
+
 ## Naming
 
 - Use PascalCase for component identifiers.
 - Use kebab-case for component filenames.
+- Sections and components use playful portmanteau names (`receiptory`, `tracktory`, `footery`, `figureceipt`). Follow the style for new ones: suggest a name (or a couple of options) and have the user confirm or edit it before creating the file. Don't fall back to a generic name like `how-it-works`.
+- A section's scenes are ids `#<section>-<n>` (`#receiptory-1`, `#receiptory-2`, …).
+- ScrollTrigger ids: `<section>-<n>-<thing>[-in|-out]` (e.g. `receiptory-2-copy-in`).
+
+## Markup and styling
+
+- Semantic HTML: `hgroup`, `dl/dt/dd`, `figure`, `header/footer`; give each section an `sr-only` heading.
+- Prefer Tailwind child variants (`*:px-3`, `[&>dd]:text-right`) over repeating classes on every child.
+- Mobile-first copy; use `<br class="hidden sm:block" />` for desktop-only line breaks.
+- Script hooks are ids or `data-*` attributes (`data-receipt-row="donation"`), never Tailwind classes.
+- Layout values computed in JS are handed to CSS via custom properties (e.g. `--receipt-collapsed-h`), consumed with arbitrary values like `gap-y-[length:var(--receipt-collapsed-h,0px)]`.
+
+## Motion (GSAP)
+
+See `src/pages/_index/sections/receiptory.astro` as the reference implementation.
+
+- Animation code goes in the section's own `<script>`, inside `gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", …)` wrapping a `gsap.context`, and returns `() => ctx.revert()`.
+- Initial hidden states are set in CSS with `motion-safe:` (`motion-safe:opacity-0`, `motion-safe:h-0`) so reduced-motion users get the final, readable layout.
+- Select elements with `$()` from `@/scripts/utilities` — it throws on missing elements. Pass a minimum count (`$(sel, 2)`) when expecting several.
+- Layout-dependent values (positions, `start`/`end`, `y`) must be functions, with `invalidateOnRefresh: true` on the trigger.
+- Pinned copy uses `pinSpacing: false`. Word fades use `SplitText.create(el, { type: "words", autoSplit: true, onSplit })` and return the timeline from `onSplit`.
+- When a measurement is only valid at a certain scroll/state, say so in a comment (see `belowTrackableY`, `measureQrSvgRest`).
+- Keep `// markers: import.meta.env.DEV` lines commented out in committed code.
 
 ## Documentation
 
