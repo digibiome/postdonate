@@ -92,7 +92,7 @@ See `src/pages/_index/sections/receiptory.astro` as the reference implementation
 - Initial hidden states are set in CSS with `motion-safe:` (`motion-safe:opacity-0`, `motion-safe:h-0`) so reduced-motion users get the final, readable layout.
 - Select elements with `$()` from `@/scripts/utilities` — it throws on missing elements. Pass a minimum count (`$(sel, 2)`) when expecting several.
 - Layout-dependent values (positions, `start`/`end`, `y`) must be functions, with `invalidateOnRefresh: true` on the trigger.
-- Pinned copy uses `pinSpacing: false`. Word fades use `SplitText.create(el, { type: "words", autoSplit: true, onSplit })` and return the timeline from `onSplit`.
+- Pinned copy and word-by-word copy fades use `pinCopy` and `wordFade` from `@/scripts/copy-motion` (`pinSpacing: false`, scrubbed `autoAlpha` stagger). Write a custom `SplitText.create` only when the fade isn't a plain in/out; return an animation from `onSplit` only when it is one scrubbed timeline, never a timeline wrapping tweens that carry their own ScrollTriggers.
 - When a measurement is only valid at a certain scroll/state, say so in a comment (see `belowTrackableY`, `measureQrSvgRest`).
 - Keep `// markers: import.meta.env.DEV` lines commented out in committed code.
 
