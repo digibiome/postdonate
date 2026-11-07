@@ -5,35 +5,34 @@
 @import "tailwindcss";
 
 @theme {
-	--color-verify-blue: #1400ff;
-	--font-brand: "Work Sans Variable", "Work Sans", sans-serif;
-	--font-narrative: "Lustria", Georgia, serif;
-	--font-receipt: "Monaspace Argon", ui-monospace, monospace;
-	--animate-donation-pulse: donation-pulse 1.25s ease-in-out infinite;
+  --color-verify-blue: #1400ff;
+  --font-brand: "Work Sans Variable", "Work Sans", sans-serif;
+  --font-narrative: "Lustria", Georgia, serif;
+  --font-receipt: "Monaspace Argon", ui-monospace, monospace;
+  --animate-donation-pulse: donation-pulse 1.25s ease-in-out infinite;
 }
 
 @utility font-brand {
-	font-family: var(--font-brand);
-	letter-spacing: -3%;
-	line-height: 1.05;
+  font-family: var(--font-brand);
+  letter-spacing: -3%;
+  line-height: 1.05;
 }
 
 @utility font-narrative {
-	font-family: var(--font-narrative);
-	letter-spacing: -1%;
-	line-height: 1.35;
+  font-family: var(--font-narrative);
+  letter-spacing: -1%;
+  line-height: 1.35;
 }
 
 @keyframes donation-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(20 0 255 / 0%);
+    transform: scale(1);
+  }
 
-	0%,
-	100% {
-		box-shadow: 0 0 0 0 rgb(20 0 255 / 0%);
-		transform: scale(1);
-	}
-
-	50% {
-		box-shadow: 0 0 0 0.32em rgb(20 0 255 / 18%);
-		transform: scale(0.82);
-	}
+  50% {
+    box-shadow: 0 0 0 0.32em rgb(20 0 255 / 18%);
+    transform: scale(0.82);
+  }
 }
