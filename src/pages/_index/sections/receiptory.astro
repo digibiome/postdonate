@@ -53,6 +53,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
   import gsap from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
   import { SplitText } from "gsap/SplitText";
+  import { pinCopy, wordFade } from "@/scripts/copy-motion";
   import { $ } from "@/scripts/utilities";
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -167,14 +168,10 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
 
       // ── receiptory-1: lead fades out, imagine stays ───────────
 
-      ScrollTrigger.create({
+      pinCopy(lead, {
         trigger: "#receiptory-1",
         start: "top top",
         end: "center top",
-        pin: lead,
-        pinSpacing: false,
-        invalidateOnRefresh: true,
-        // markers: import.meta.env.DEV,
       });
 
       SplitText.create(lead, {
@@ -225,330 +222,144 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         },
       });
 
-      ScrollTrigger.create({
+      pinCopy(roundup, {
         trigger: "#receiptory-2",
         start: "top top",
         end: "center top",
-        pin: roundup,
-        pinSpacing: false,
-        invalidateOnRefresh: true,
-        // markers: import.meta.env.DEV,
       });
 
       // Hold through expand fade-out (roundup unpins earlier at center top).
-      ScrollTrigger.create({
+      pinCopy(whatsAfter, {
         trigger: "#receiptory-2",
         start: "top top",
         endTrigger: "#receiptory-3",
         end: "top top",
-        pin: whatsAfter,
-        pinSpacing: false,
-        invalidateOnRefresh: true,
-        // markers: import.meta.env.DEV,
       });
 
-      SplitText.create(roundup, {
-        type: "words",
-        autoSplit: true,
-        onSplit(self) {
-          gsap.set(self.words, { autoAlpha: 0 });
-
-          const fadeIn = gsap.to(self.words, {
-            autoAlpha: 1,
-            ease: "none",
-            stagger: { each: 0.05, from: "start" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-2-copy-in",
-              // Start when roundup top meets centered collapsed receipt top.
-              // End must be later in scroll than start — "top 25%" on the
-              // section fires before that (inverted → no fade).
-              trigger: roundup,
-              start: () => `top ${(window.innerHeight - pin.offsetHeight) / 2}`,
-              endTrigger: "#receiptory-2",
-              end: "top top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          const fadeOut = gsap.to(self.words, {
-            autoAlpha: 0,
-            ease: "none",
-            stagger: { each: 0.05, from: "end" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-2-copy-out",
-              trigger: "#receiptory-2",
-              start: "top top",
-              end: "center top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+      wordFade(roundup, {
+        in: {
+          id: "receiptory-2-copy-in",
+          // Start when roundup top meets centered collapsed receipt top.
+          // End must be later in scroll than start — "top 25%" on the
+          // section fires before that (inverted → no fade).
+          trigger: roundup,
+          start: () => `top ${(window.innerHeight - pin.offsetHeight) / 2}`,
+          endTrigger: "#receiptory-2",
+          end: "top top",
+        },
+        out: {
+          id: "receiptory-2-copy-out",
+          trigger: "#receiptory-2",
+          start: "top top",
+          end: "center top",
         },
       });
 
-      SplitText.create(whatsAfter, {
-        type: "words",
-        autoSplit: true,
-        onSplit(self) {
-          gsap.set(self.words, { autoAlpha: 0 });
-
-          const fadeIn = gsap.to(self.words, {
-            autoAlpha: 1,
-            ease: "none",
-            stagger: { each: 0.05, from: "start" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-2-after-in",
-              trigger: "#receiptory-2",
-              start: "top top",
-              end: "center top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          // Same window as receipt QR expand (receipt-pin-3).
-          const fadeOut = gsap.to(self.words, {
-            autoAlpha: 0,
-            ease: "none",
-            stagger: { each: 0.05, from: "end" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-2-after-out",
-              trigger: "#receiptory-3",
-              start: "top center",
-              end: "top top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+      wordFade(whatsAfter, {
+        in: {
+          id: "receiptory-2-after-in",
+          trigger: "#receiptory-2",
+          start: "top top",
+          end: "center top",
+        },
+        // Same window as receipt QR expand (receipt-pin-3).
+        out: {
+          id: "receiptory-2-after-out",
+          trigger: "#receiptory-3",
+          start: "top center",
+          end: "top top",
         },
       });
 
       // ── receiptory-3: trackable copy ──────────────────────────
-      ScrollTrigger.create({
+      pinCopy(trackable, {
         trigger: "#receiptory-3",
         start: "top top",
         endTrigger: "#receiptory-4",
         end: "top top",
-        pin: trackable,
-        pinSpacing: false,
-        invalidateOnRefresh: true,
-        // markers: import.meta.env.DEV,
       });
 
-      SplitText.create(trackable, {
-        type: "words",
-        autoSplit: true,
-        onSplit(self) {
-          gsap.set(self.words, { autoAlpha: 0 });
-
-          const fadeIn = gsap.to(self.words, {
-            autoAlpha: 1,
-            ease: "none",
-            stagger: { each: 0.05, from: "start" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-3-copy-in",
-              trigger: "#receiptory-3",
-              start: "top 25%",
-              end: "top top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          const fadeOut = gsap.to(self.words, {
-            autoAlpha: 0,
-            ease: "none",
-            stagger: { each: 0.05, from: "end" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-3-copy-out",
-              trigger: "#receiptory-4",
-              start: "top bottom",
-              end: "top center",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+      wordFade(trackable, {
+        in: {
+          id: "receiptory-3-copy-in",
+          trigger: "#receiptory-3",
+          start: "top 25%",
+          end: "top top",
+        },
+        out: {
+          id: "receiptory-3-copy-out",
+          trigger: "#receiptory-4",
+          start: "top bottom",
+          end: "top center",
         },
       });
 
       // ── receiptory-4: not-lost copy ───────────────────────────
       // Fade in as the half-svh section fills the viewport, then hold
       // through receiptory-5 approach until the fade-out window.
-      ScrollTrigger.create({
+      pinCopy(notLost, {
         trigger: "#receiptory-4",
         start: "bottom bottom",
         endTrigger: "#receiptory-5",
         end: "top 25%",
-        pin: notLost,
-        pinSpacing: false,
-        invalidateOnRefresh: true,
-        // markers: import.meta.env.DEV,
       });
 
-      SplitText.create(notLost, {
-        type: "words",
-        autoSplit: true,
-        onSplit(self) {
-          gsap.set(self.words, { autoAlpha: 0 });
-
-          const fadeIn = gsap.to(self.words, {
-            autoAlpha: 1,
-            ease: "none",
-            stagger: { each: 0.05, from: "start" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-4-copy-in",
-              trigger: "#receiptory-4",
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          const fadeOut = gsap.to(self.words, {
-            autoAlpha: 0,
-            ease: "none",
-            stagger: { each: 0.05, from: "end" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-4-copy-out",
-              trigger: "#receiptory-5",
-              start: "top 75%",
-              end: "top 25%",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+      wordFade(notLost, {
+        in: {
+          id: "receiptory-4-copy-in",
+          trigger: "#receiptory-4",
+          start: "top bottom",
+          end: "bottom bottom",
+        },
+        out: {
+          id: "receiptory-4-copy-out",
+          trigger: "#receiptory-5",
+          start: "top 75%",
+          end: "top 25%",
         },
       });
 
       // ── receiptory-5: scan + seeArrive (mirrors roundup / whatsAfter) ──
-      ScrollTrigger.create({
+      pinCopy(scan, {
         trigger: "#receiptory-5",
         start: "top top",
         end: "center top",
-        pin: scan,
-        pinSpacing: false,
-        invalidateOnRefresh: true,
-        // markers: import.meta.env.DEV,
       });
 
       // Hold through late fade-out (scan unpins earlier at center top).
-      ScrollTrigger.create({
+      pinCopy(seeArrive, {
         trigger: "#receiptory-5",
         start: "top top",
         end: "bottom 75%",
-        pin: seeArrive,
-        pinSpacing: false,
-        invalidateOnRefresh: true,
-        // markers: import.meta.env.DEV,
       });
 
-      SplitText.create(scan, {
-        type: "words",
-        autoSplit: true,
-        onSplit(self) {
-          gsap.set(self.words, { autoAlpha: 0 });
-
-          const fadeIn = gsap.to(self.words, {
-            autoAlpha: 1,
-            ease: "none",
-            stagger: { each: 0.05, from: "start" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-5-scan-in",
-              trigger: "#receiptory-5",
-              start: "top center",
-              end: "top top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          const fadeOut = gsap.to(self.words, {
-            autoAlpha: 0,
-            ease: "none",
-            stagger: { each: 0.05, from: "end" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-5-scan-out",
-              trigger: "#receiptory-5",
-              start: "top top",
-              end: "center top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+      wordFade(scan, {
+        in: {
+          id: "receiptory-5-scan-in",
+          trigger: "#receiptory-5",
+          start: "top center",
+          end: "top top",
+        },
+        out: {
+          id: "receiptory-5-scan-out",
+          trigger: "#receiptory-5",
+          start: "top top",
+          end: "center top",
         },
       });
 
-      SplitText.create(seeArrive, {
-        type: "words",
-        autoSplit: true,
-        onSplit(self) {
-          gsap.set(self.words, { autoAlpha: 0 });
-
-          const fadeIn = gsap.to(self.words, {
-            autoAlpha: 1,
-            ease: "none",
-            stagger: { each: 0.05, from: "start" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-5-arrive-in",
-              trigger: "#receiptory-5",
-              start: "top top",
-              end: "center top",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          const fadeOut = gsap.to(self.words, {
-            autoAlpha: 0,
-            ease: "none",
-            stagger: { each: 0.05, from: "end" },
-            duration: 1,
-            scrollTrigger: {
-              id: "receiptory-5-arrive-out",
-              trigger: "#receiptory-5",
-              start: "bottom bottom",
-              end: "bottom 75%",
-              scrub: true,
-              invalidateOnRefresh: true,
-              // markers: import.meta.env.DEV,
-            },
-          });
-
-          return gsap.timeline().add(fadeIn, 0).add(fadeOut, 0);
+      wordFade(seeArrive, {
+        in: {
+          id: "receiptory-5-arrive-in",
+          trigger: "#receiptory-5",
+          start: "top top",
+          end: "center top",
+        },
+        out: {
+          id: "receiptory-5-arrive-out",
+          trigger: "#receiptory-5",
+          start: "bottom bottom",
+          end: "bottom 75%",
         },
       });
 
