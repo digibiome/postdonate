@@ -45,7 +45,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
   </div>
   <div
     id="receiptory-5"
-    class="min-h-svh grid grid-rows-2 gap-y-[length:var(--receipt-collapsed-h,0px)]"
+    class="min-h-svh mb-[50svh] grid grid-rows-2 gap-y-[length:var(--qr-svg-h,0px)]"
   >
     <p class="px-3 py-4 place-self-center">Scan the QR code</p>
     <p class="px-3 py-4 place-self-center row-start-2">See the money arrive</p>
@@ -95,7 +95,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
 
       const measureQrHeight = () => measureOpenHeight(qr);
 
-      /** Row-gap for #receiptory-2 / #receiptory-5 mid-gap around centered collapsed receipt. */
+      /** Row-gap for #receiptory-2 mid-gap around centered collapsed receipt. */
       const measureCollapsedReceiptGap = () => {
         // QR must be closed; offsetHeight mirrors centerY’s pin height.
         section.style.setProperty(
@@ -138,6 +138,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
        */
       let qrSvgRestCenterFromPinTop = 0;
       let receiptOpenBottomFromPinTop = 0;
+      let qrSvgRestHeight = 0;
       const measureQrOpenRest = () => {
         const prevQr = gsap.getProperty(qr, "height");
         gsap.set(qr, { height: Number(qr.dataset.height || 0) });
@@ -148,8 +149,10 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
           svgRect.top + svgRect.height / 2 - pinTop - receiptY();
         receiptOpenBottomFromPinTop =
           rectWithoutReceiptY(receipt).bottom - pinTop;
-        // #receiptory-4 fills the space below the centered svg.
-        section.style.setProperty("--qr-svg-h", `${svgRect.height}px`);
+        qrSvgRestHeight = svgRect.height;
+        // #receiptory-4 fills the space below the centered svg;
+        // #receiptory-5 uses it as the mid-gap around the svg.
+        section.style.setProperty("--qr-svg-h", `${qrSvgRestHeight}px`);
         gsap.set(qr, { height: prevQr });
       };
 
@@ -332,19 +335,13 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
           start: "top 25%",
           end: "top top",
         },
-        // Start once the rising receipt top reaches the copy's bottom;
-        // finish when the receipt settles (bottom bottom), or at least
-        // a quarter-viewport later, and before the copy unpins (top top).
+        // Played, not scrubbed: fade out on its own once the rising
+        // receipt top reaches the copy's bottom; reverse on scroll back.
         out: {
           id: "receiptory-3-copy-out",
           trigger: "#receiptory-4",
           start: () => `top ${receiptMeetsTrackableTop()}`,
-          end: () => {
-            const vh = window.innerHeight;
-            const settled = vh - notLostSection.offsetHeight;
-            const minEnd = receiptMeetsTrackableTop() - vh / 4;
-            return `top ${Math.max(0, Math.min(settled, minEnd))}`;
-          },
+          scrub: false,
         },
       });
 
@@ -385,14 +382,22 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       pinCopy(seeArrive, {
         trigger: "#receiptory-5",
         start: "top top",
-        end: "bottom 75%",
+        end: "bottom 50%",
       });
 
       wordFade(scan, {
+        // Start when the rising text's last line (scan bottom minus its
+        // padding) reaches the centered QR svg's top. The svg has settled
+        // at center by #receiptory-4 bottom bottom, before this fires.
         in: {
           id: "receiptory-5-scan-in",
-          trigger: "#receiptory-5",
-          start: "top center",
+          trigger: scan,
+          start: () => {
+            const pad = parseFloat(getComputedStyle(scan).paddingBottom);
+            const qrTop = (window.innerHeight - qrSvgRestHeight) / 2;
+            return `bottom-=${pad} ${qrTop}`;
+          },
+          endTrigger: "#receiptory-5",
           end: "top top",
         },
         out: {
@@ -404,17 +409,19 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       });
 
       wordFade(seeArrive, {
+        // Played, not scrubbed: fade in on its own once the section
+        // reaches the top; reverse on scroll back.
         in: {
           id: "receiptory-5-arrive-in",
           trigger: "#receiptory-5",
           start: "top top",
-          end: "center top",
+          scrub: false,
         },
         out: {
           id: "receiptory-5-arrive-out",
           trigger: "#receiptory-5",
           start: "bottom bottom",
-          end: "bottom 75%",
+          end: "bottom 50%",
         },
       });
 
