@@ -417,10 +417,13 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
           start: "top top",
           scrub: false,
         },
+        // #receiptory-5 is one viewport tall, so "bottom bottom" would
+        // equal the fade-in's "top top"; start later so the played
+        // fade-in finishes before the scrubbed fade-out takes over.
         out: {
           id: "receiptory-5-arrive-out",
           trigger: "#receiptory-5",
-          start: "bottom bottom",
+          start: "bottom 75%",
           end: "bottom 50%",
         },
       });

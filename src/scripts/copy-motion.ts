@@ -62,12 +62,19 @@ export function wordFade(
       }
 
       if (fadeOut) {
+        // Explicit 1 → 0: a plain `to` records its start on first render,
+        // which captures a half-faded word if the fade-in is still running.
         const { stagger, ...timing } = fadeTiming(fadeOut);
-        gsap.to(self.words, {
-          ...timing,
-          autoAlpha: 0,
-          stagger: { each: stagger, from: "end" },
-        });
+        gsap.fromTo(
+          self.words,
+          { autoAlpha: 1 },
+          {
+            ...timing,
+            autoAlpha: 0,
+            immediateRender: false,
+            stagger: { each: stagger, from: "end" },
+          },
+        );
       }
     },
   });
