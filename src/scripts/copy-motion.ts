@@ -4,11 +4,36 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-/** Where a fade runs: `id`, `trigger`, `start`, `end`, `endTrigger`, … */
-type FadeTrigger = Omit<ScrollTrigger.Vars, "scrub" | "invalidateOnRefresh">;
+/**
+ * Where a fade runs: `id`, `trigger`, `start`, `end`, `endTrigger`, …
+ * Scrubbed by default; `scrub: false` instead plays the fade on its own
+ * clock when `start` is crossed and reverses it when scrolled back past.
+ */
+type FadeTrigger = Omit<
+  ScrollTrigger.Vars,
+  "scrub" | "invalidateOnRefresh" | "toggleActions"
+> & { scrub?: false };
+
+/** ScrollTrigger + tween timing for a scrubbed or played fade. */
+function fadeTiming({ scrub, ...trigger }: FadeTrigger) {
+  const played = scrub === false;
+  return {
+    ease: played ? "power1.inOut" : "none",
+    stagger: played ? 0.04 : 0.05,
+    duration: played ? 0.4 : 1,
+    scrollTrigger: {
+      ...trigger,
+      ...(played
+        ? { toggleActions: "play none none reverse" }
+        : { scrub: true }),
+      invalidateOnRefresh: true,
+      // markers: import.meta.env.DEV,
+    },
+  };
+}
 
 /**
- * Scrubbed word-by-word fade for a copy element. `in` fades words up from
+ * Word-by-word fade for a copy element (scrubbed unless `scrub: false`). `in` fades words up from
  * the start of the line; `out` fades them down from the end. Either can be
  * omitted. Call inside the section's `gsap.context` so `ctx.revert()`
  * cleans up the split and both tweens.
@@ -28,32 +53,20 @@ export function wordFade(
     onSplit(self) {
       if (fadeIn) {
         gsap.set(self.words, { autoAlpha: 0 });
+        const { stagger, ...timing } = fadeTiming(fadeIn);
         gsap.to(self.words, {
+          ...timing,
           autoAlpha: 1,
-          ease: "none",
-          stagger: { each: 0.05, from: "start" },
-          duration: 1,
-          scrollTrigger: {
-            ...fadeIn,
-            scrub: true,
-            invalidateOnRefresh: true,
-            // markers: import.meta.env.DEV,
-          },
+          stagger: { each: stagger, from: "start" },
         });
       }
 
       if (fadeOut) {
+        const { stagger, ...timing } = fadeTiming(fadeOut);
         gsap.to(self.words, {
+          ...timing,
           autoAlpha: 0,
-          ease: "none",
-          stagger: { each: 0.05, from: "end" },
-          duration: 1,
-          scrollTrigger: {
-            ...fadeOut,
-            scrub: true,
-            invalidateOnRefresh: true,
-            // markers: import.meta.env.DEV,
-          },
+          stagger: { each: stagger, from: "end" },
         });
       }
     },
