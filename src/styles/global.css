@@ -3,6 +3,7 @@
 @import "@fontsource/monaspace-argon/400.css";
 @import "@fontsource/monaspace-argon/600.css";
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 @theme {
   --color-verify-blue: #1400ff;
