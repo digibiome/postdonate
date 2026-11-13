@@ -10,16 +10,16 @@ This branch (`claude/receiptory-stress-media`) is an **orphan branch**: it holds
 only these scripts and the screenshots/recordings the issues embed. It is not
 meant to be merged. Don't delete it while the issues reference its media.
 
-| Script | Issue |
-| --- | --- |
-| `01-refresh-below-pin.mjs` | Resize/refresh below the receipt pin makes the receipt/QR vanish |
-| `02-short-viewport-pin-overlap.mjs` | Viewports < ~460px tall: receipt pins overlap, QR stage breaks |
-| `03-wordfade-played-vs-scrubbed.mjs` | Fast scrolls leave copy stuck visible / half a sentence showing |
-| `04-reload-scroll-anchor.mjs` | Reload below receiptory restores the wrong scroll position |
-| `05-reduced-motion-imagine-overlap.mjs` | Reduced motion: "Imagine this:" printed over the receipt |
-| `06-short-viewport-not-lost-overlap.mjs` | Viewports < ~700px: "not lost" copy fades in under the receipt |
-| `07-live-reduced-motion-toggle.mjs` | Turning on reduced motion mid-page breaks the layout |
-| `08-trackable-zero-hold.mjs` | (design) trackable copy gets no full-opacity hold |
+| Script | Issue | What it covers |
+| --- | --- | --- |
+| `01-refresh-below-pin.mjs` | [#22](https://github.com/digibiome/donaid/issues/22) | Resize/refresh below the receipt pin makes the receipt/QR vanish |
+| `02-short-viewport-pin-overlap.mjs` | [#23](https://github.com/digibiome/donaid/issues/23) | Viewports < ~460px tall: receipt pins overlap, QR stage breaks |
+| `03-wordfade-played-vs-scrubbed.mjs` | [#24](https://github.com/digibiome/donaid/issues/24) | Fast scrolls leave copy stuck visible / half a sentence showing |
+| `04-reload-scroll-anchor.mjs` | [#25](https://github.com/digibiome/donaid/issues/25) | Reload below receiptory restores the wrong scroll position |
+| `05-reduced-motion-imagine-overlap.mjs` | [#26](https://github.com/digibiome/donaid/issues/26) | Reduced motion: "Imagine this:" printed over the receipt |
+| `06-short-viewport-not-lost-overlap.mjs` | [#27](https://github.com/digibiome/donaid/issues/27) | Viewports < ~700px: "not lost" copy fades in under the receipt |
+| `07-live-reduced-motion-toggle.mjs` | [#28](https://github.com/digibiome/donaid/issues/28) | Turning on reduced motion mid-page breaks the layout |
+| `08-trackable-zero-hold.mjs` | [#29](https://github.com/digibiome/donaid/issues/29) | (design) trackable copy gets no full-opacity hold |
 
 ## Run
 
