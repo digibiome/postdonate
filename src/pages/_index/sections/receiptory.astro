@@ -127,22 +127,45 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         trackable.offsetHeight - pin.getBoundingClientRect().top;
 
       /**
-       * Svg center offset from pin top when receipt y=0 and QR is open.
-       * Cached so scrub refreshes don't flash QR height open/closed.
+       * Offsets from pin top when receipt y=0 and QR is fully open:
+       * svg center, and receipt bottom. Cached so scrub refreshes (which
+       * run at arbitrary scrollY, possibly mid-expand) don't read a
+       * half-open QR or flash its height open/closed.
        */
       let qrSvgRestCenterFromPinTop = 0;
-      const measureQrSvgRest = () => {
+      let receiptOpenBottomFromPinTop = 0;
+      const measureQrOpenRest = () => {
         const prevQr = gsap.getProperty(qr, "height");
         gsap.set(qr, { height: Number(qr.dataset.height || 0) });
-        const rect = qrSvg.getBoundingClientRect();
+        const pinTop = pin.getBoundingClientRect().top;
+        const svgRect = qrSvg.getBoundingClientRect();
         // Subtract live receipt y so we don't need to clear the transform.
         qrSvgRestCenterFromPinTop =
-          rect.top +
-          rect.height / 2 -
-          pin.getBoundingClientRect().top -
-          receiptY();
+          svgRect.top + svgRect.height / 2 - pinTop - receiptY();
+        receiptOpenBottomFromPinTop =
+          rectWithoutReceiptY(receipt).bottom - pinTop;
         gsap.set(qr, { height: prevQr });
       };
+
+      /** y that sits the open receipt's bottom 1.5rem above the fold. */
+      const bottomAnchoredY = () => {
+        const rem = parseFloat(
+          getComputedStyle(document.documentElement).fontSize,
+        );
+        return (
+          window.innerHeight -
+          1.5 * rem -
+          pin.getBoundingClientRect().top -
+          receiptOpenBottomFromPinTop
+        );
+      };
+
+      /**
+       * Expanded (QR open) receipt y: bottom-anchored, but never above
+       * the pinned trackable copy. When copy + receipt + gap overflow the
+       * viewport, the top anchor wins and the receipt runs past the fold.
+       */
+      const expandedY = () => Math.max(belowTrackableY(), bottomAnchoredY());
 
       /** y that places #receipt-qr > svg at viewport middle (QR open). */
       const qrSvgCenterY = () =>
@@ -153,7 +176,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       // ── Initial state ─────────────────────────────────────────
       // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
       measureQrHeight();
-      measureQrSvgRest();
+      measureQrOpenRest();
       measureCollapsedReceiptGap();
       // Fixed to viewport midline — pin collapses the absolute box.
       gsap.set(imagine, {
@@ -427,19 +450,14 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
           { height: () => Number(qr.dataset.height || 0), duration: 1 },
           0,
         )
-        .fromTo(
-          receipt,
-          { y: centerY },
-          { y: belowTrackableY, duration: 1 },
-          0,
-        );
+        .fromTo(receipt, { y: centerY }, { y: expandedY, duration: 1 }, 0);
 
       // ── Scrub QR svg to center as receiptory-4 fills the viewport ──
       // top bottom → bottom bottom ≈ 0.5 svh (section is min-h-[50svh]).
       // Pin-2 still holds through receiptory-5 bottom center.
       gsap.fromTo(
         receipt,
-        { y: belowTrackableY },
+        { y: expandedY },
         {
           y: qrSvgCenterY,
           ease: "none",
@@ -485,7 +503,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       // Remeasure after fonts (tag line-height can shift).
       document.fonts.ready.then(() => {
         measureQrHeight();
-        measureQrSvgRest();
+        measureQrOpenRest();
         measureCollapsedReceiptGap();
         ScrollTrigger.refresh();
       });
