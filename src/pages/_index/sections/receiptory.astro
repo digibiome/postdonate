@@ -37,7 +37,10 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       <br class="hidden sm:block" /> making it trackable
     </p>
   </div>
-  <div id="receiptory-4" class="min-h-[50svh] flex flex-col justify-end">
+  <div
+    id="receiptory-4"
+    class="min-h-[calc(50svh-var(--qr-svg-h,0px)/2)] flex flex-col justify-center"
+  >
     <p class="px-3 py-4">Now the donation is not lost in the void</p>
   </div>
   <div
@@ -145,6 +148,8 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
           svgRect.top + svgRect.height / 2 - pinTop - receiptY();
         receiptOpenBottomFromPinTop =
           rectWithoutReceiptY(receipt).bottom - pinTop;
+        // #receiptory-4 fills the space below the centered svg.
+        section.style.setProperty("--qr-svg-h", `${svgRect.height}px`);
         gsap.set(qr, { height: prevQr });
       };
 
@@ -344,7 +349,8 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       });
 
       // ── receiptory-4: not-lost copy ───────────────────────────
-      // Fade in as the half-svh section fills the viewport, then hold
+      // Fade in as the section fills the space below the centered QR
+      // svg (its height is 50svh − half the svg), then hold
       // through receiptory-5 approach until the fade-out window.
       pinCopy(notLost, {
         trigger: "#receiptory-4",
@@ -479,7 +485,8 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         .fromTo(receipt, { y: centerY }, { y: expandedY, duration: 1 }, 0);
 
       // ── Scrub QR svg to center as receiptory-4 fills the viewport ──
-      // top bottom → bottom bottom ≈ 0.5 svh (section is min-h-[50svh]).
+      // top bottom → bottom bottom: section is 50svh − half the svg, so
+      // it ends exactly filling the space below the centered svg.
       // Pin-2 still holds through receiptory-5 bottom center.
       gsap.fromTo(
         receipt,
