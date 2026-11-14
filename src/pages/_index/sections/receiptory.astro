@@ -63,6 +63,21 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
 
   const section = $("#receiptory");
 
+  // A matchMedia change (reduced motion toggled mid-page) refreshes at
+  // scroll 0. ScrollTrigger restores its recorded position only if a
+  // trigger outlives the change, but every receiptory trigger is created
+  // or killed by it, so the page would land at the top (#28). refreshInit
+  // fires before that scroll to 0, so record there and restore once the
+  // matchMedia refresh is done. Layout differs with and without motion,
+  // so the restored position is approximate.
+  let scrollBeforeRefresh = 0;
+  ScrollTrigger.addEventListener("refreshInit", () => {
+    scrollBeforeRefresh = window.scrollY;
+  });
+  ScrollTrigger.addEventListener("matchMedia", () => {
+    window.scrollTo({ top: scrollBeforeRefresh, behavior: "instant" });
+  });
+
   gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
     const ctx = gsap.context(() => {
       // ── Elements ──────────────────────────────────────────────
@@ -589,13 +604,30 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         ease: "power1.out",
       });
 
-      // Remeasure after fonts (tag line-height can shift).
+      // Remeasure after fonts (tag line-height can shift). ctx.add records
+      // these sets so revert undoes them.
       document.fonts.ready.then(() => {
-        measureQrHeight();
-        measureQrOpenRest();
-        measureCollapsedReceiptGap();
+        if (ctx.isReverted) return;
+        ctx.add(() => {
+          measureQrHeight();
+          measureQrOpenRest();
+          measureCollapsedReceiptGap();
+        });
         ScrollTrigger.refresh();
       });
+
+      // Runs after the context reverts its tweens, e.g. when reduced
+      // motion turns on mid-page (#28).
+      return () => {
+        // Plain DOM writes the context never recorded.
+        section.style.removeProperty("--qr-svg-h");
+        section.style.removeProperty("--receipt-collapsed-h");
+        donation.forEach((el) => el.classList.remove("text-verify-blue"));
+        // Revert runs tweens back in start-time order, not creation order,
+        // so the overlapping y / height tweens leave a mid-scroll value.
+        // None of these has authored inline styles.
+        gsap.set([receipt, qr, imagine], { clearProps: "all" });
+      };
     }, section);
 
     return () => ctx.revert();
