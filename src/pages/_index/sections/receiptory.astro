@@ -113,13 +113,53 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         return { top: r.top - y, bottom: r.bottom - y, height: r.height };
       }
 
+      const receiptory1 = $("#receiptory-1");
+
+      /**
+       * Viewport top of #receipt-pin while receipt-pin holds it, from
+       * layout only, so it is valid at any scrollY and pin state. Don't
+       * read the pin's live rect: refresh runs at scroll 0 and, past
+       * receipt-pin-2's end, re-applies the pin's after state (in flow,
+       * translated by the whole pinned distance) before later tweens read
+       * it (#22). The pin's slot box (the pin-spacer, GSAP's default
+       * pinSpacer class, while a pin trigger exists; else the reverted pin
+       * itself) never takes that translate or fixed positioning, and
+       * receipt-pin starts at "#receiptory-1 top top", so slot top −
+       * #receiptory-1 top is the pinned top.
+       */
+      const pin1Top = () => {
+        const slot =
+          pin.parentElement === receiptory1 ? pin : pin.parentElement;
+        return (
+          (slot ?? pin).getBoundingClientRect().top -
+          receiptory1.getBoundingClientRect().top
+        );
+      };
+
+      /**
+       * Viewport top of #receipt-pin while receipt-pin-2 holds it.
+       * receipt-pin carries the pin (pin1.end − pin1.start) before
+       * releasing it; receipt-pin-2 catches it at pin2.start. Equals
+       * pin1Top() unless the two pins overlap or leave a gap (#receiptory-2
+       * taller or shorter than innerHeight). Reads both triggers' start/end,
+       * so it is only valid after they refresh: true for receipt-pin-3 and
+       * receipt-qr-svg, which are created (so refresh) after them.
+       */
+      const pin2Top = () => {
+        const pin1St = ScrollTrigger.getById("receipt-pin");
+        const pin2St = ScrollTrigger.getById("receipt-pin-2");
+        return pin1Top() + (pin1St && pin2St ? pin1St.end - pin2St.start : 0);
+      };
+
       // Layout gap SST.bottom → pin.bottom (pin bottom assumed on the fold).
+      // Same-frame difference of two rects inside the pin, so any pin
+      // translate cancels and this holds at any refresh scrollY.
       const peekY = () =>
         pin.getBoundingClientRect().bottom - rectWithoutReceiptY(sst).bottom;
 
-      const centerY = () =>
-        (window.innerHeight - pin.offsetHeight) / 2 -
-        pin.getBoundingClientRect().top;
+      /** y that centers the collapsed receipt for a given pinned top. */
+      const centerY = (pinTop: number) =>
+        (window.innerHeight - pin.offsetHeight) / 2 - pinTop;
 
       /**
        * y that places receipt top just below pinned trackable copy.
@@ -127,8 +167,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
        * arbitrary scrollY, when trackable is still in-flow far below.
        * Pinned trackable sits at top:0, so bottom ≡ offsetHeight.
        */
-      const belowTrackableY = () =>
-        trackable.offsetHeight - pin.getBoundingClientRect().top;
+      const belowTrackableY = () => trackable.offsetHeight - pin2Top();
 
       /**
        * Offsets from pin top when receipt y=0 and QR is fully open:
@@ -142,13 +181,15 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       const measureQrOpenRest = () => {
         const prevQr = gsap.getProperty(qr, "height");
         gsap.set(qr, { height: Number(qr.dataset.height || 0) });
-        const pinTop = pin.getBoundingClientRect().top;
+        // Live rects read in the same frame: only differences from the
+        // pin's top are kept, so this holds at any scrollY and pin state.
+        const pinRectTop = pin.getBoundingClientRect().top;
         const svgRect = qrSvg.getBoundingClientRect();
         // Subtract live receipt y so we don't need to clear the transform.
         qrSvgRestCenterFromPinTop =
-          svgRect.top + svgRect.height / 2 - pinTop - receiptY();
+          svgRect.top + svgRect.height / 2 - pinRectTop - receiptY();
         receiptOpenBottomFromPinTop =
-          rectWithoutReceiptY(receipt).bottom - pinTop;
+          rectWithoutReceiptY(receipt).bottom - pinRectTop;
         qrSvgRestHeight = svgRect.height;
         // #receiptory-4 fills the space below the centered svg;
         // #receiptory-5 uses it as the mid-gap around the svg.
@@ -164,7 +205,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         return (
           window.innerHeight -
           1.5 * rem -
-          pin.getBoundingClientRect().top -
+          pin2Top() -
           receiptOpenBottomFromPinTop
         );
       };
@@ -178,16 +219,15 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
 
       /** y that places #receipt-qr > svg at viewport middle (QR open). */
       const qrSvgCenterY = () =>
-        window.innerHeight / 2 -
-        pin.getBoundingClientRect().top -
-        qrSvgRestCenterFromPinTop;
+        window.innerHeight / 2 - pin2Top() - qrSvgRestCenterFromPinTop;
 
       /**
        * Viewport y of #receiptory-4 top at the scroll where the rising
        * receipt (receipt-qr-svg: expandedY → qrSvgCenterY over
        * #receiptory-4 top bottom → bottom bottom) meets the pinned
-       * trackable copy's bottom. Uses y differences, so pin top cancels
-       * out and the value holds at any refresh scrollY.
+       * trackable copy's bottom. Uses y differences, so pin2Top() cancels
+       * out (even with stale pin start/end) and the value holds at any
+       * refresh scrollY.
        */
       const receiptMeetsTrackableTop = () => {
         const from = expandedY();
@@ -448,7 +488,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         .fromTo(
           receipt,
           { y: peekY },
-          { y: centerY, ease: "none", duration: 1 },
+          { y: () => centerY(pin1Top()), ease: "none", duration: 1 },
         )
         .to({}, { duration: 1 });
 
@@ -493,7 +533,12 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
           { height: () => Number(qr.dataset.height || 0), duration: 1 },
           0,
         )
-        .fromTo(receipt, { y: centerY }, { y: expandedY, duration: 1 }, 0);
+        .fromTo(
+          receipt,
+          { y: () => centerY(pin2Top()) },
+          { y: expandedY, duration: 1 },
+          0,
+        );
 
       // ── Scrub QR svg to center as receiptory-4 fills the viewport ──
       // top bottom → bottom bottom: section is 50svh − half the svg, so

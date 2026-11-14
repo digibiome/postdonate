@@ -1,9 +1,12 @@
 ---
 ---
 
+{/* overflow-anchor: none — pinSpacing:false pins leave this translated far
+     from its DOM slot, so Chrome's scroll restoration must not anchor on it
+     (reload below receipt-pin-2 restored to receiptory-2, #25). */}
 <figure
   id="receipt-pin"
-  class="font-receipt max-w-xs self-center mt-auto text-base text-start"
+  class="font-receipt max-w-xs self-center mt-auto text-base text-start [overflow-anchor:none]"
 >
   <article
     id="receipt"
