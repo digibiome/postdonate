@@ -328,15 +328,16 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         end: "top top",
       });
 
+      // Played, not scrubbed: each fade runs on its own clock once its
+      // start is crossed and plays back on scroll back.
       wordFade(trackable, {
         in: {
           id: "receiptory-3-copy-in",
           trigger: "#receiptory-3",
           start: "top 25%",
-          end: "top top",
+          scrub: false,
         },
-        // Played, not scrubbed: fade out on its own once the rising
-        // receipt top reaches the copy's bottom; reverse on scroll back.
+        // Once the rising receipt top reaches the copy's bottom.
         out: {
           id: "receiptory-3-copy-out",
           trigger: "#receiptory-4",
@@ -408,23 +409,23 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         },
       });
 
+      // Played, not scrubbed: each fade runs on its own clock once its
+      // start is crossed and plays back on scroll back.
       wordFade(seeArrive, {
-        // Played, not scrubbed: fade in on its own once the section
-        // reaches the top; reverse on scroll back.
+        // Once the section reaches the top.
         in: {
           id: "receiptory-5-arrive-in",
           trigger: "#receiptory-5",
           start: "top top",
           scrub: false,
         },
-        // #receiptory-5 is one viewport tall, so "bottom bottom" would
-        // equal the fade-in's "top top"; start later so the played
-        // fade-in finishes before the scrubbed fade-out takes over.
+        // A quarter viewport before the pin ends at "bottom 50%", so the
+        // line is gone before it scrolls away.
         out: {
           id: "receiptory-5-arrive-out",
           trigger: "#receiptory-5",
           start: "bottom 75%",
-          end: "bottom 50%",
+          scrub: false,
         },
       });
 
