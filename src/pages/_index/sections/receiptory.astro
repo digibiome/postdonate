@@ -5,7 +5,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
 <section id="receiptory" class="text-center">
   <div id="receiptory-1" class="min-h-svh relative flex flex-col">
     <h2 class="sr-only">What is DonAid Verify</h2>
-    <p class="px-3 py-4 relative z-[1]">
+    <p class="px-3 py-4 relative z-1">
       <span class="block pt-3 pb-2 sm:inline font-brand text-verify-blue font-bold">
         DonAid Verify
       </span>{" "}
@@ -19,7 +19,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
   </div>
   <div
     id="receiptory-2"
-    class="min-h-svh grid grid-rows-2 gap-y-[length:var(--receipt-collapsed-h,0px)]"
+    class="min-h-svh grid grid-rows-2 gap-y-(--receipt-collapsed-h,0px)"
   >
     <p class="px-3 py-4 place-self-center">
       You’ve just rounded up
@@ -45,7 +45,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
   </div>
   <div
     id="receiptory-5"
-    class="min-h-svh mb-[50svh] grid grid-rows-2 gap-y-[length:var(--qr-svg-h,0px)]"
+    class="min-h-svh mb-[50svh] grid grid-rows-2 gap-y-(--qr-svg-h,0px)"
   >
     <p class="px-3 py-4 place-self-center">Scan the QR code</p>
     <p class="px-3 py-4 place-self-center row-start-2">See the money arrive</p>
