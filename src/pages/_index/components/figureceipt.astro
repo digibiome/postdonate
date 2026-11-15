@@ -6,7 +6,7 @@
      (reload below receipt-pin-2 restored to receiptory-2, #25). */}
 <figure
   id="receipt-pin"
-  class="font-receipt max-w-xs self-center mt-auto text-base text-start [overflow-anchor:none]"
+  class="font-receipt max-w-xs self-center mt-auto text-base text-start [overflow-anchor:none] sidelong:w-(--receipt-w)"
 >
   <article
     id="receipt"
@@ -73,9 +73,18 @@
 </figure>
 
 <style>
+  /* Tailwind's lengths and type sizes inside the receipt follow
+     --receipt-rem (global.css), so the sidelong layout can scale the whole
+     receipt with one value. At 1rem these equal Tailwind's defaults. */
+  #receipt-pin {
+    --spacing: calc(var(--receipt-rem) / 4);
+    --text-base: var(--receipt-rem);
+    --text-sm: calc(var(--receipt-rem) * 0.875);
+  }
+
   #receipt {
     --receipt-fade: 1;
-    --receipt-tooth: 6px;
+    --receipt-tooth: calc(var(--receipt-rem) * 0.375);
     --receipt-tile: calc(var(--receipt-tooth) * 2);
     --adjacent-tooth: calc(var(--receipt-tooth) * sin(45deg));
   }

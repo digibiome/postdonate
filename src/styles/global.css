@@ -5,12 +5,49 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
+/* Landscape layout for receiptory: copy in columns either side of the
+   pinned receipt. Motion only, so reduced-motion users keep the stacked,
+   static page. Mirrored by SIDELONG in @/scripts/media-queries for
+   gsap.matchMedia. */
+@custom-variant sidelong (@media (orientation: landscape) and (prefers-reduced-motion: no-preference));
+
 @theme {
   --color-verify-blue: #1400ff;
   --font-brand: "Work Sans Variable", "Work Sans", sans-serif;
   --font-narrative: "Lustria", Georgia, serif;
   --font-receipt: "Monaspace Argon", ui-monospace, monospace;
   --animate-donation-pulse: donation-pulse 1.25s ease-in-out infinite;
+  /* Copy in the sidelong layout: scales with the viewport so the longest
+     line fits a copy column. Same line-height ratio as text-3xl. */
+  --text-sidelong: min(6.25svh, 3.5vw, 1.875rem);
+  --text-sidelong--line-height: calc(2.25 / 1.875);
+}
+
+:root {
+  /* Receipt type size (figureceipt). Its paddings, teeth and tag size are
+     multiples of it, so this one value scales the whole receipt. */
+  --receipt-rem: 1rem;
+  /* Receipt width at that size (its tag line sets it at 19.1em). */
+  --receipt-w: calc(var(--receipt-rem) * 19.125);
+
+  @variant sidelong {
+    /* The open receipt is 40.65 receipt-rem tall, so 2.07svh keeps it at
+       about 84% of the viewport height; the vw term keeps the copy
+       columns wide enough on near-square windows. */
+    --receipt-rem: min(2.07svh, 1.165vw, 1rem);
+  }
+}
+
+/* Sidelong scene: copy columns either side of the pinned receipt. The
+   copy sits in the first, viewport-tall row; the rest of the scene is
+   scroll distance to read it. */
+@utility receipt-columns {
+  display: grid;
+  grid-template-columns: 1fr var(--receipt-w) 1fr;
+  grid-template-rows: 100svh;
+  column-gap: calc(var(--spacing) * 3);
+  row-gap: 0;
+  min-height: 200svh;
 }
 
 @utility font-brand {
