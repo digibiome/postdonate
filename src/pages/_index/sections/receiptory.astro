@@ -34,7 +34,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
   </div>
   <div
     id="receiptory-3"
-    class="min-h-svh flex flex-col sidelong:receipt-columns"
+    class="min-h-[125svh] flex flex-col sidelong:receipt-columns"
   >
     <p class="px-3 py-4 sidelong:col-start-1 sidelong:self-center sidelong:justify-self-start sidelong:text-start">
       <span class="block pt-3 pb-2 sm:inline sidelong:inline text-verify-blue font-brand font-bold">
@@ -525,9 +525,11 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
           .to({}, { duration: 1 });
 
         // ── Scrub open QR + drop below trackable (pin-2 still holds) ──
-        // On stacked min-h-svh, #receiptory-3 top top === #receiptory-4 top
-        // bottom — so end there (handoff to receipt-qr-svg), scrub in over
+        // End at #receiptory-3 top top, as trackable pins; scrub in over
         // the approach (top center → top top), not a zero-length range.
+        // #receiptory-3 is 125svh on stacked, so receipt-qr-svg starts
+        // (#receiptory-4 top bottom) 25svh later: a hold where the receipt
+        // rests under the pinned trackable copy at full opacity (#29).
         gsap
           .timeline({
             defaults: { ease: "none", immediateRender: false },
