@@ -2,53 +2,68 @@
 import Figureceipt from "@/pages/_index/components/figureceipt.astro";
 ---
 
-<section id="receiptory" class="text-center">
+<section id="receiptory" class="text-center sidelong:text-sidelong">
   <div id="receiptory-1" class="min-h-svh relative flex flex-col">
     <h2 class="sr-only">What is DonAid Verify</h2>
-    <p class="px-3 py-4 relative z-1">
-      <span class="block pt-3 pb-2 sm:inline font-brand text-verify-blue font-bold">
+    <p class="px-3 py-4 relative z-1 sidelong:text-start">
+      <span class="block pt-3 pb-2 sm:inline sidelong:inline font-brand text-verify-blue font-bold">
         DonAid Verify
       </span>{" "}
-      is a global audit trail for <br class="hidden sm:block" />
+      is a global audit trail for <br class="hidden sm:block sidelong:block" />
       low denomination donations to charity
     </p>
-    <p class="font-narrative text-3xl px-3 py-4 motion-safe:absolute motion-safe:top-1/2 motion-safe:left-0 motion-safe:right-0 motion-safe:-translate-y-1/2">
+    <p class="px-3 py-4 motion-safe:absolute motion-safe:top-1/2 motion-safe:left-0 motion-safe:right-0 motion-safe:-translate-y-1/2">
       Imagine this:
     </p>
     <Figureceipt />
   </div>
   <div
     id="receiptory-2"
-    class="min-h-svh grid grid-rows-2 gap-y-(--receipt-collapsed-h,0px)"
+    class="min-h-svh grid grid-rows-2 gap-y-(--receipt-collapsed-h,0px) sidelong:receipt-columns"
   >
-    <p class="px-3 py-4 place-self-center">
-      You’ve just rounded up
-      <br class="hidden sm:block" /> your order for a
+    <p class="px-3 py-4 place-self-center sidelong:col-start-1 sidelong:self-start sidelong:justify-self-start sidelong:text-start">
+      You’ve just rounded <br class="hidden sidelong:block" />
+      up
+      <br class="hidden sm:block sidelong:hidden" /> your order for a
+      <br class="hidden sidelong:block" />
       <span class="text-verify-blue"> charity donation</span>
     </p>
-    <p class="px-3 py-4 place-self-center row-start-2">What's after that?</p>
+    <p class="px-3 py-4 place-self-center row-start-2 sidelong:col-start-3 sidelong:row-start-1 sidelong:self-end sidelong:justify-self-start sidelong:text-start">
+      What's after that?
+    </p>
   </div>
-  <div id="receiptory-3" class="min-h-svh flex flex-col">
-    <p class="px-3 py-4">
-      <span class="block pt-3 pb-2 sm:inline text-verify-blue font-brand font-bold">
+  <div
+    id="receiptory-3"
+    class="min-h-svh flex flex-col sidelong:receipt-columns"
+  >
+    <p class="px-3 py-4 sidelong:col-start-1 sidelong:self-center sidelong:justify-self-start sidelong:text-start">
+      <span class="block pt-3 pb-2 sm:inline sidelong:inline text-verify-blue font-brand font-bold">
         DonAid Verify
       </span>
-      <br class="hidden sm:block" /> tags every donation
-      <br class="hidden sm:block" /> making it trackable
+      <br class="hidden sm:block sidelong:block" /> tags every donation
+      <br class="hidden sm:block sidelong:block" /> making it trackable
     </p>
   </div>
   <div
     id="receiptory-4"
-    class="min-h-[calc(50svh-var(--qr-svg-h,0px)/2)] flex flex-col justify-center"
+    class="min-h-[calc(50svh-var(--qr-svg-h,0px)/2)] flex flex-col justify-center sidelong:receipt-columns"
   >
-    <p class="px-3 py-4">Now the donation is not lost in the void</p>
+    <p class="px-3 py-4 sidelong:col-start-3 sidelong:self-center sidelong:justify-self-start sidelong:text-start">
+      Now the donation is <br class="hidden sidelong:block" /> not lost in the
+      void
+    </p>
   </div>
   <div
     id="receiptory-5"
-    class="min-h-svh mb-[50svh] grid grid-rows-2 gap-y-(--qr-svg-h,0px)"
+    class="min-h-svh mb-[50svh] grid grid-rows-2 gap-y-(--qr-svg-h,0px) sidelong:receipt-columns"
   >
-    <p class="px-3 py-4 place-self-center">Scan the QR code</p>
-    <p class="px-3 py-4 place-self-center row-start-2">See the money arrive</p>
+    <p class="px-3 py-4 place-self-center sidelong:col-start-1 sidelong:self-center sidelong:justify-self-end sidelong:text-end">
+      Scan <br class="hidden sidelong:block" /> the QR code
+    </p>
+    <p class="px-3 py-4 place-self-center row-start-2 sidelong:col-start-3 sidelong:row-start-1 sidelong:self-center sidelong:justify-self-start sidelong:text-start">
+      See <br class="hidden sidelong:block" /> the money
+      <br class="hidden sidelong:block" /> arrive
+    </p>
   </div>
 </section>
 
@@ -57,28 +72,100 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
   import { SplitText } from "gsap/SplitText";
   import { pinCopy, wordFade } from "@/scripts/copy-motion";
+  import { MOTION, SIDELONG } from "@/scripts/media-queries";
+  import { receiptMetrics } from "@/scripts/receipt-metrics";
   import { $ } from "@/scripts/utilities";
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
 
   const section = $("#receiptory");
+  const scenes = $("#receiptory > div", 5);
 
-  // A matchMedia change (reduced motion toggled mid-page) refreshes at
-  // scroll 0. ScrollTrigger restores its recorded position only if a
-  // trigger outlives the change, but every receiptory trigger is created
-  // or killed by it, so the page would land at the top (#28). refreshInit
-  // fires before that scroll to 0, so record there and restore once the
-  // matchMedia refresh is done. Layout differs with and without motion,
-  // so the restored position is approximate.
-  let scrollBeforeRefresh = 0;
+  // ── Keep the reader's place across a layout swap ──────────────
+  // Rotating (stacked ↔ sidelong) or toggling reduced motion (animated ↔
+  // static) swaps receiptory's layout, and its scenes change height with
+  // it. A matchMedia change refreshes at scroll 0, and ScrollTrigger
+  // restores its recorded position only if a trigger outlives the change,
+  // but every receiptory trigger is created or killed by it, so the page
+  // would land at the top (#28); and a raw scrollY would land in another
+  // scene. So keep the place as a scene plus a fraction of it, and
+  // restore that once the matchMedia refresh is done.
+  type Place = { scene: number; fraction: number } | { below: number };
+  let place: Place = { scene: 0, fraction: 0 };
+
+  /** Which receiptory layout applies: its CSS and JS switch on these. */
+  const motionQuery = window.matchMedia(MOTION);
+  const sidelongQuery = window.matchMedia(SIDELONG);
+  const layoutMode = () => `${motionQuery.matches} ${sidelongQuery.matches}`;
+
+  /**
+   * Scene tops/heights and the section bottom in document coordinates,
+   * with the layout mode and viewport size they were read in. Scenes are
+   * never pinned, so rects + scrollY are valid at any scroll.
+   */
+  let geometry = readGeometry();
+  function readGeometry() {
+    const y = window.scrollY;
+    return {
+      mode: layoutMode(),
+      size: `${window.innerWidth}x${window.innerHeight}`,
+      scenes: scenes.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top + y, height: r.height };
+      }),
+      bottom: section.getBoundingClientRect().bottom + y,
+    };
+  }
+
+  function placeAt(y: number): Place {
+    if (y >= geometry.bottom) return { below: y - geometry.bottom };
+    const i = Math.max(
+      0,
+      geometry.scenes.findLastIndex((scene) => y >= scene.top),
+    );
+    const { top, height } = geometry.scenes[i];
+    return { scene: i, fraction: height ? (y - top) / height : 0 };
+  }
+
+  function scrollYFor(p: Place) {
+    if ("below" in p) return geometry.bottom + p.below;
+    const { top, height } = geometry.scenes[p.scene];
+    return top + p.fraction * height;
+  }
+
+  // Record on every scroll, except while the layout is swapping: during a
+  // refresh, and once the media queries have flipped but before the
+  // matchMedia refresh, when the swap's own scroll clamping would
+  // otherwise overwrite the place. A resize that keeps the layout (a
+  // phone's toolbar, a window drag) only needs the geometry re-read.
+  let refreshing = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (refreshing || layoutMode() !== geometry.mode) return;
+      if (`${window.innerWidth}x${window.innerHeight}` !== geometry.size) {
+        geometry = readGeometry();
+      }
+      place = placeAt(window.scrollY);
+    },
+    { passive: true },
+  );
   ScrollTrigger.addEventListener("refreshInit", () => {
-    scrollBeforeRefresh = window.scrollY;
+    refreshing = true;
+  });
+  // Dispatched before "matchMedia", so the restore uses the new geometry.
+  ScrollTrigger.addEventListener("refresh", () => {
+    geometry = readGeometry();
+    refreshing = false;
   });
   ScrollTrigger.addEventListener("matchMedia", () => {
-    window.scrollTo({ top: scrollBeforeRefresh, behavior: "instant" });
+    window.scrollTo({ top: scrollYFor(place), behavior: "instant" });
   });
 
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+  gsap.matchMedia().add({ motion: MOTION, sidelong: SIDELONG }, (mm) => {
+    // SIDELONG includes MOTION, so this only runs with motion on.
+    const { sidelong } = mm.conditions as { sidelong: boolean };
+
     const ctx = gsap.context(() => {
       // ── Elements ──────────────────────────────────────────────
       const pin = $("#receipt-pin");
@@ -100,165 +187,19 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
       const notLost = $("#receiptory-4 > p");
       const [scan, seeArrive] = $("#receiptory-5 > p", 2);
 
-      // ── Helpers ───────────────────────────────────────────────
-      /** CSS starts collapsed (motion-safe:h-0); expand briefly to record open height. */
-      function measureOpenHeight(el: HTMLElement) {
-        gsap.set(el, { height: "auto" });
-        el.dataset.height = String(el.offsetHeight);
-        gsap.set(el, { height: 0 });
-      }
-
-      const measureQrHeight = () => measureOpenHeight(qr);
-
-      /** Row-gap for #receiptory-2 mid-gap around centered collapsed receipt. */
-      const measureCollapsedReceiptGap = () => {
-        // QR must be closed; offsetHeight mirrors centerY’s pin height.
-        section.style.setProperty(
-          "--receipt-collapsed-h",
-          `${pin.offsetHeight}px`,
-        );
-      };
-
-      const receiptY = () => Number(gsap.getProperty(receipt, "y")) || 0;
-
-      /** Descendant viewport top/bottom as if #receipt translateY were 0. */
-      function rectWithoutReceiptY(el: Element) {
-        const r = el.getBoundingClientRect();
-        const y = receiptY();
-        return { top: r.top - y, bottom: r.bottom - y, height: r.height };
-      }
-
-      const receiptory1 = $("#receiptory-1");
-
-      /**
-       * Viewport top of #receipt-pin while receipt-pin holds it, from
-       * layout only, so it is valid at any scrollY and pin state. Don't
-       * read the pin's live rect: refresh runs at scroll 0 and, past
-       * receipt-pin-2's end, re-applies the pin's after state (in flow,
-       * translated by the whole pinned distance) before later tweens read
-       * it (#22). The pin's slot box (the pin-spacer, GSAP's default
-       * pinSpacer class, while a pin trigger exists; else the reverted pin
-       * itself) never takes that translate or fixed positioning, and
-       * receipt-pin starts at "#receiptory-1 top top", so slot top −
-       * #receiptory-1 top is the pinned top.
-       */
-      const pin1Top = () => {
-        const slot =
-          pin.parentElement === receiptory1 ? pin : pin.parentElement;
-        return (
-          (slot ?? pin).getBoundingClientRect().top -
-          receiptory1.getBoundingClientRect().top
-        );
-      };
-
-      /**
-       * Viewport top of #receipt-pin while receipt-pin-2 holds it.
-       * receipt-pin carries the pin (pin1.end − pin1.start) before
-       * releasing it; receipt-pin-2 catches it at pin2.start. Equals
-       * pin1Top() unless the two pins overlap or leave a gap (#receiptory-2
-       * taller or shorter than innerHeight). Reads both triggers' start/end,
-       * so it is only valid after they refresh: true for receipt-pin-3 and
-       * receipt-qr-svg, which are created (so refresh) after them.
-       */
-      const pin2Top = () => {
-        const pin1St = ScrollTrigger.getById("receipt-pin");
-        const pin2St = ScrollTrigger.getById("receipt-pin-2");
-        return pin1Top() + (pin1St && pin2St ? pin1St.end - pin2St.start : 0);
-      };
-
-      // Layout gap SST.bottom → pin.bottom (pin bottom assumed on the fold).
-      // Same-frame difference of two rects inside the pin, so any pin
-      // translate cancels and this holds at any refresh scrollY.
-      const peekY = () =>
-        pin.getBoundingClientRect().bottom - rectWithoutReceiptY(sst).bottom;
-
-      /** y that centers the collapsed receipt for a given pinned top. */
-      const centerY = (pinTop: number) =>
-        (window.innerHeight - pin.offsetHeight) / 2 - pinTop;
-
-      /**
-       * y that places receipt top just below pinned trackable copy.
-       * Use height, not live bottom — scrub invalidateOnRefresh runs at
-       * arbitrary scrollY, when trackable is still in-flow far below.
-       * Pinned trackable sits at top:0, so bottom ≡ offsetHeight.
-       */
-      const belowTrackableY = () => trackable.offsetHeight - pin2Top();
-
-      /**
-       * Offsets from pin top when receipt y=0 and QR is fully open:
-       * svg center, and receipt bottom. Cached so scrub refreshes (which
-       * run at arbitrary scrollY, possibly mid-expand) don't read a
-       * half-open QR or flash its height open/closed.
-       */
-      let qrSvgRestCenterFromPinTop = 0;
-      let receiptOpenBottomFromPinTop = 0;
-      let qrSvgRestHeight = 0;
-      const measureQrOpenRest = () => {
-        const prevQr = gsap.getProperty(qr, "height");
-        gsap.set(qr, { height: Number(qr.dataset.height || 0) });
-        // Live rects read in the same frame: only differences from the
-        // pin's top are kept, so this holds at any scrollY and pin state.
-        const pinRectTop = pin.getBoundingClientRect().top;
-        const svgRect = qrSvg.getBoundingClientRect();
-        // Subtract live receipt y so we don't need to clear the transform.
-        qrSvgRestCenterFromPinTop =
-          svgRect.top + svgRect.height / 2 - pinRectTop - receiptY();
-        receiptOpenBottomFromPinTop =
-          rectWithoutReceiptY(receipt).bottom - pinRectTop;
-        qrSvgRestHeight = svgRect.height;
-        // #receiptory-4 fills the space below the centered svg;
-        // #receiptory-5 uses it as the mid-gap around the svg.
-        section.style.setProperty("--qr-svg-h", `${qrSvgRestHeight}px`);
-        gsap.set(qr, { height: prevQr });
-      };
-
-      /** y that sits the open receipt's bottom 1.5rem above the fold. */
-      const bottomAnchoredY = () => {
-        const rem = parseFloat(
-          getComputedStyle(document.documentElement).fontSize,
-        );
-        return (
-          window.innerHeight -
-          1.5 * rem -
-          pin2Top() -
-          receiptOpenBottomFromPinTop
-        );
-      };
-
-      /**
-       * Expanded (QR open) receipt y: bottom-anchored, but never above
-       * the pinned trackable copy. When copy + receipt + gap overflow the
-       * viewport, the top anchor wins and the receipt runs past the fold.
-       */
-      const expandedY = () => Math.max(belowTrackableY(), bottomAnchoredY());
-
-      /** y that places #receipt-qr > svg at viewport middle (QR open). */
-      const qrSvgCenterY = () =>
-        window.innerHeight / 2 - pin2Top() - qrSvgRestCenterFromPinTop;
-
-      /**
-       * Viewport y of #receiptory-4 top at the scroll where the rising
-       * receipt (receipt-qr-svg: expandedY → qrSvgCenterY over
-       * #receiptory-4 top bottom → bottom bottom) meets the pinned
-       * trackable copy's bottom. Uses y differences, so pin2Top() cancels
-       * out (even with stale pin start/end) and the value holds at any
-       * refresh scrollY.
-       */
-      const receiptMeetsTrackableTop = () => {
-        const from = expandedY();
-        const travel = from - qrSvgCenterY();
-        const progress =
-          travel > 0
-            ? gsap.utils.clamp(0, 1, (from - belowTrackableY()) / travel)
-            : 0;
-        return window.innerHeight - progress * notLostSection.offsetHeight;
-      };
+      const metrics = receiptMetrics({
+        section,
+        scene: $("#receiptory-1"),
+        pin,
+        receipt,
+        qr,
+        qrSvg,
+        sst,
+      });
 
       // ── Initial state ─────────────────────────────────────────
       // Receipt starts motion-safe:opacity-0; fade in after peekY is applied.
-      measureQrHeight();
-      measureQrOpenRest();
-      measureCollapsedReceiptGap();
+      metrics.measure();
       // Fixed to viewport midline — pin collapses the absolute box.
       gsap.set(imagine, {
         position: "fixed",
@@ -304,7 +245,7 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         },
       });
 
-      // ── receiptory-2: roundup copy + donation highlight ───────
+      // ── receiptory-2: donation highlight ──────────────────────
       ScrollTrigger.create({
         trigger: "#receiptory-2",
         start: "top 25%",
@@ -326,265 +267,550 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         },
       });
 
-      pinCopy(roundup, {
-        trigger: "#receiptory-2",
-        start: "top top",
-        end: "center top",
-      });
+      // Copy and receipt choreography per layout. Create each layout's
+      // receipt y tweens in scroll order, each one's from the previous
+      // one's to: ScrollTrigger updates triggers in creation order going
+      // down (reverse going up), so on a jump the right tween writes last.
+      if (sidelong) wireSidelong();
+      else wireStacked();
 
-      // Hold through expand fade-out (roundup unpins earlier at center top).
-      pinCopy(whatsAfter, {
-        trigger: "#receiptory-2",
-        start: "top top",
-        endTrigger: "#receiptory-3",
-        end: "top top",
-      });
+      // ── Stacked: copy above and below the receipt ─────────────
+      function wireStacked() {
+        /**
+         * y that places receipt top just below pinned trackable copy.
+         * Use height, not live bottom — scrub invalidateOnRefresh runs at
+         * arbitrary scrollY, when trackable is still in-flow far below.
+         * Pinned trackable sits at top:0, so bottom ≡ offsetHeight.
+         */
+        const belowTrackableY = () => trackable.offsetHeight - metrics.pinTop();
 
-      wordFade(roundup, {
-        in: {
-          id: "receiptory-2-copy-in",
-          // Start when roundup top meets centered collapsed receipt top.
-          // End must be later in scroll than start — "top 25%" on the
-          // section fires before that (inverted → no fade).
-          trigger: roundup,
-          start: () => `top ${(window.innerHeight - pin.offsetHeight) / 2}`,
-          endTrigger: "#receiptory-2",
-          end: "top top",
-        },
-        out: {
-          id: "receiptory-2-copy-out",
+        /** y that sits the open receipt's bottom 1.5rem above the fold. */
+        const bottomAnchoredY = () => {
+          const rem = parseFloat(
+            getComputedStyle(document.documentElement).fontSize,
+          );
+          return (
+            window.innerHeight -
+            1.5 * rem -
+            metrics.pinTop() -
+            metrics.openBottomFromPinTop()
+          );
+        };
+
+        /**
+         * Expanded (QR open) receipt y: bottom-anchored, but never above
+         * the pinned trackable copy. When copy + receipt + gap overflow the
+         * viewport, the top anchor wins and the receipt runs past the fold.
+         */
+        const expandedY = () => Math.max(belowTrackableY(), bottomAnchoredY());
+
+        /**
+         * Viewport y of #receiptory-4 top at the scroll where the rising
+         * receipt (receipt-qr-svg: expandedY → qrSvgCenterY over
+         * #receiptory-4 top bottom → bottom bottom) meets the pinned
+         * trackable copy's bottom. Uses y differences, so pinTop() cancels
+         * out and the value holds at any refresh scrollY.
+         */
+        const receiptMeetsTrackableTop = () => {
+          const from = expandedY();
+          const travel = from - metrics.qrSvgCenterY();
+          const progress =
+            travel > 0
+              ? gsap.utils.clamp(0, 1, (from - belowTrackableY()) / travel)
+              : 0;
+          return window.innerHeight - progress * notLostSection.offsetHeight;
+        };
+
+        // ── receiptory-2: roundup copy ────────────────────────────
+        pinCopy(roundup, {
           trigger: "#receiptory-2",
           start: "top top",
           end: "center top",
-        },
-      });
+        });
 
-      wordFade(whatsAfter, {
-        in: {
-          id: "receiptory-2-after-in",
+        // Hold through expand fade-out (roundup unpins earlier at center top).
+        pinCopy(whatsAfter, {
           trigger: "#receiptory-2",
           start: "top top",
-          end: "center top",
-        },
-        // First half of the receipt QR expand window (receipt-pin-3).
-        out: {
-          id: "receiptory-2-after-out",
-          trigger: "#receiptory-3",
-          start: "top center",
-          end: "top 25%",
-        },
-      });
-
-      // ── receiptory-3: trackable copy ──────────────────────────
-      pinCopy(trackable, {
-        trigger: "#receiptory-3",
-        start: "top top",
-        endTrigger: "#receiptory-4",
-        end: "top top",
-      });
-
-      // Played, not scrubbed: each fade runs on its own clock once its
-      // start is crossed and plays back on scroll back.
-      wordFade(trackable, {
-        in: {
-          id: "receiptory-3-copy-in",
-          trigger: "#receiptory-3",
-          start: "top 25%",
-          scrub: false,
-        },
-        // Once the rising receipt top reaches the copy's bottom.
-        out: {
-          id: "receiptory-3-copy-out",
-          trigger: "#receiptory-4",
-          start: () => `top ${receiptMeetsTrackableTop()}`,
-          scrub: false,
-        },
-      });
-
-      // ── receiptory-4: not-lost copy ───────────────────────────
-      // Fade in as the section fills the space below the centered QR
-      // svg (its height is 50svh − half the svg), then hold
-      // through receiptory-5 approach until the fade-out window.
-      pinCopy(notLost, {
-        trigger: "#receiptory-4",
-        start: "bottom bottom",
-        endTrigger: "#receiptory-5",
-        end: "top 25%",
-      });
-
-      wordFade(notLost, {
-        in: {
-          id: "receiptory-4-copy-in",
-          trigger: "#receiptory-4",
-          start: "top bottom",
-          end: "bottom bottom",
-        },
-        out: {
-          id: "receiptory-4-copy-out",
-          trigger: "#receiptory-5",
-          start: "top 75%",
-          end: "top 25%",
-        },
-      });
-
-      // ── receiptory-5: scan + seeArrive (mirrors roundup / whatsAfter) ──
-      pinCopy(scan, {
-        trigger: "#receiptory-5",
-        start: "top top",
-        end: "center top",
-      });
-
-      // Hold through late fade-out (scan unpins earlier at center top).
-      pinCopy(seeArrive, {
-        trigger: "#receiptory-5",
-        start: "top top",
-        end: "bottom 50%",
-      });
-
-      wordFade(scan, {
-        // Start when the rising text's last line (scan bottom minus its
-        // padding) reaches the centered QR svg's top. The svg has settled
-        // at center by #receiptory-4 bottom bottom, before this fires.
-        in: {
-          id: "receiptory-5-scan-in",
-          trigger: scan,
-          start: () => {
-            const pad = parseFloat(getComputedStyle(scan).paddingBottom);
-            const qrTop = (window.innerHeight - qrSvgRestHeight) / 2;
-            return `bottom-=${pad} ${qrTop}`;
-          },
-          endTrigger: "#receiptory-5",
+          endTrigger: "#receiptory-3",
           end: "top top",
-        },
-        out: {
-          id: "receiptory-5-scan-out",
-          trigger: "#receiptory-5",
-          start: "top top",
-          end: "center top",
-        },
-      });
+        });
 
-      // Played, not scrubbed: each fade runs on its own clock once its
-      // start is crossed and plays back on scroll back.
-      wordFade(seeArrive, {
-        // Once the section reaches the top.
-        in: {
-          id: "receiptory-5-arrive-in",
-          trigger: "#receiptory-5",
-          start: "top top",
-          scrub: false,
-        },
-        // A quarter viewport before the pin ends at "bottom 50%", so the
-        // line is gone before it scrolls away.
-        out: {
-          id: "receiptory-5-arrive-out",
-          trigger: "#receiptory-5",
-          start: "bottom 75%",
-          scrub: false,
-        },
-      });
-
-      // ── Receipt pin: peek → center → hold ─────────────────────
-      gsap
-        .timeline({
-          scrollTrigger: {
-            id: "receipt-pin",
-            trigger: "#receiptory-1",
-            start: "top top",
+        wordFade(roundup, {
+          in: {
+            id: "receiptory-2-copy-in",
+            // Start when roundup top meets centered collapsed receipt top.
+            // End must be later in scroll than start — "top 25%" on the
+            // section fires before that (inverted → no fade).
+            trigger: roundup,
+            start: () => `top ${(window.innerHeight - pin.offsetHeight) / 2}`,
             endTrigger: "#receiptory-2",
-            end: "bottom bottom",
-            pin: "#receipt-pin",
-            pinSpacing: false,
-            scrub: true,
-            invalidateOnRefresh: true,
-            // markers: import.meta.env.DEV,
+            end: "top top",
           },
-        })
-        .fromTo(
-          receipt,
-          { y: peekY },
-          { y: () => centerY(pin1Top()), ease: "none", duration: 1 },
-        )
-        .to({}, { duration: 1 });
-
-      // One continuous pin through expand + QR scrub (avoids unpin flash).
-      gsap
-        .timeline({
-          scrollTrigger: {
-            id: "receipt-pin-2",
+          out: {
+            id: "receiptory-2-copy-out",
             trigger: "#receiptory-2",
             start: "top top",
-            endTrigger: "#receiptory-5",
-            end: "bottom center",
-            pin: "#receipt-pin",
-            pinSpacing: false,
-            scrub: true,
-            invalidateOnRefresh: true,
-            // markers: import.meta.env.DEV,
+            end: "center top",
           },
-        })
-        .to({}, { duration: 1 });
+        });
 
-      // ── Scrub open QR + drop below trackable (pin-2 still holds) ──
-      // On stacked min-h-svh, #receiptory-3 top top === #receiptory-4 top
-      // bottom — so end there (handoff to receipt-qr-svg), scrub in over
-      // the approach (top center → top top), not a zero-length range.
-      gsap
-        .timeline({
-          defaults: { ease: "none", immediateRender: false },
-          scrollTrigger: {
-            id: "receipt-pin-3",
+        wordFade(whatsAfter, {
+          in: {
+            id: "receiptory-2-after-in",
+            trigger: "#receiptory-2",
+            start: "top top",
+            end: "center top",
+          },
+          // First half of the receipt QR expand window (receipt-pin-3).
+          out: {
+            id: "receiptory-2-after-out",
             trigger: "#receiptory-3",
             start: "top center",
-            end: "top top",
-            scrub: true,
-            invalidateOnRefresh: true,
-            // markers: import.meta.env.DEV,
+            end: "top 25%",
           },
-        })
-        .fromTo(
-          qr,
-          { height: 0 },
-          { height: () => Number(qr.dataset.height || 0), duration: 1 },
-          0,
-        )
-        .fromTo(
-          receipt,
-          { y: () => centerY(pin2Top()) },
-          { y: expandedY, duration: 1 },
-          0,
-        );
+        });
 
-      // ── Scrub QR svg to center as receiptory-4 fills the viewport ──
-      // top bottom → bottom bottom: section is 50svh − half the svg, so
-      // it ends exactly filling the space below the centered svg.
-      // Pin-2 still holds through receiptory-5 bottom center.
-      gsap.fromTo(
-        receipt,
-        { y: expandedY },
-        {
-          y: qrSvgCenterY,
-          ease: "none",
-          immediateRender: false,
-          scrollTrigger: {
-            id: "receipt-qr-svg",
+        // ── receiptory-3: trackable copy ──────────────────────────
+        pinCopy(trackable, {
+          trigger: "#receiptory-3",
+          start: "top top",
+          endTrigger: "#receiptory-4",
+          end: "top top",
+        });
+
+        // Played, not scrubbed: each fade runs on its own clock once its
+        // start is crossed and plays back on scroll back.
+        wordFade(trackable, {
+          in: {
+            id: "receiptory-3-copy-in",
+            trigger: "#receiptory-3",
+            start: "top 25%",
+            scrub: false,
+          },
+          // Once the rising receipt top reaches the copy's bottom.
+          out: {
+            id: "receiptory-3-copy-out",
+            trigger: "#receiptory-4",
+            start: () => `top ${receiptMeetsTrackableTop()}`,
+            scrub: false,
+          },
+        });
+
+        // ── receiptory-4: not-lost copy ───────────────────────────
+        // Fade in as the section fills the space below the centered QR
+        // svg (its height is 50svh − half the svg), then hold
+        // through receiptory-5 approach until the fade-out window.
+        pinCopy(notLost, {
+          trigger: "#receiptory-4",
+          start: "bottom bottom",
+          endTrigger: "#receiptory-5",
+          end: "top 25%",
+        });
+
+        wordFade(notLost, {
+          in: {
+            id: "receiptory-4-copy-in",
             trigger: "#receiptory-4",
             start: "top bottom",
             end: "bottom bottom",
-            scrub: true,
-            invalidateOnRefresh: true,
-            // markers: import.meta.env.DEV,
           },
-        },
-      );
+          out: {
+            id: "receiptory-4-copy-out",
+            trigger: "#receiptory-5",
+            start: "top 75%",
+            end: "top 25%",
+          },
+        });
 
-      // ── #receiptory-5: dissolve receipt chrome, keep QR svg ───
+        // ── receiptory-5: scan + seeArrive (mirrors roundup / whatsAfter) ──
+        pinCopy(scan, {
+          trigger: "#receiptory-5",
+          start: "top top",
+          end: "center top",
+        });
+
+        // Hold through late fade-out (scan unpins earlier at center top).
+        pinCopy(seeArrive, {
+          trigger: "#receiptory-5",
+          start: "top top",
+          end: "bottom 50%",
+        });
+
+        wordFade(scan, {
+          // Start when the rising text's last line (scan bottom minus its
+          // padding) reaches the centered QR svg's top. The svg has settled
+          // at center by #receiptory-4 bottom bottom, before this fires.
+          in: {
+            id: "receiptory-5-scan-in",
+            trigger: scan,
+            start: () => {
+              const pad = parseFloat(getComputedStyle(scan).paddingBottom);
+              const qrTop = (window.innerHeight - metrics.qrSvgHeight()) / 2;
+              return `bottom-=${pad} ${qrTop}`;
+            },
+            endTrigger: "#receiptory-5",
+            end: "top top",
+          },
+          out: {
+            id: "receiptory-5-scan-out",
+            trigger: "#receiptory-5",
+            start: "top top",
+            end: "center top",
+          },
+        });
+
+        // Played, not scrubbed: each fade runs on its own clock once its
+        // start is crossed and plays back on scroll back.
+        wordFade(seeArrive, {
+          // Once the section reaches the top.
+          in: {
+            id: "receiptory-5-arrive-in",
+            trigger: "#receiptory-5",
+            start: "top top",
+            scrub: false,
+          },
+          // A quarter viewport before the pin ends at "bottom 50%", so the
+          // line is gone before it scrolls away.
+          out: {
+            id: "receiptory-5-arrive-out",
+            trigger: "#receiptory-5",
+            start: "bottom 75%",
+            scrub: false,
+          },
+        });
+
+        // ── Receipt pin: peek → center → hold ─────────────────────
+        // Ends where receipt-pin-2 starts, so the two never pin
+        // #receipt-pin at once, even when #receiptory-2 grows taller than
+        // the viewport (#23).
+        gsap
+          .timeline({
+            scrollTrigger: {
+              id: "receipt-pin",
+              trigger: "#receiptory-1",
+              start: "top top",
+              endTrigger: "#receiptory-2",
+              end: "top top",
+              pin: "#receipt-pin",
+              pinSpacing: false,
+              scrub: true,
+              invalidateOnRefresh: true,
+              // markers: import.meta.env.DEV,
+            },
+          })
+          .fromTo(
+            receipt,
+            { y: metrics.peekY },
+            { y: metrics.centerY, ease: "none", duration: 1 },
+          )
+          .to({}, { duration: 1 });
+
+        // One continuous pin through expand + QR scrub (avoids unpin flash).
+        gsap
+          .timeline({
+            scrollTrigger: {
+              id: "receipt-pin-2",
+              trigger: "#receiptory-2",
+              start: "top top",
+              endTrigger: "#receiptory-5",
+              end: "bottom center",
+              pin: "#receipt-pin",
+              pinSpacing: false,
+              scrub: true,
+              invalidateOnRefresh: true,
+              // markers: import.meta.env.DEV,
+            },
+          })
+          .to({}, { duration: 1 });
+
+        // ── Scrub open QR + drop below trackable (pin-2 still holds) ──
+        // On stacked min-h-svh, #receiptory-3 top top === #receiptory-4 top
+        // bottom — so end there (handoff to receipt-qr-svg), scrub in over
+        // the approach (top center → top top), not a zero-length range.
+        gsap
+          .timeline({
+            defaults: { ease: "none", immediateRender: false },
+            scrollTrigger: {
+              id: "receipt-pin-3",
+              trigger: "#receiptory-3",
+              start: "top center",
+              end: "top top",
+              scrub: true,
+              invalidateOnRefresh: true,
+              // markers: import.meta.env.DEV,
+            },
+          })
+          .fromTo(
+            qr,
+            { height: 0 },
+            { height: metrics.qrOpenHeight, duration: 1 },
+            0,
+          )
+          .fromTo(
+            receipt,
+            { y: metrics.centerY },
+            { y: expandedY, duration: 1 },
+            0,
+          );
+
+        // ── Scrub QR svg to center as receiptory-4 fills the viewport ──
+        // top bottom → bottom bottom: section is 50svh − half the svg, so
+        // it ends exactly filling the space below the centered svg.
+        // Pin-2 still holds through receiptory-5 bottom center.
+        gsap.fromTo(
+          receipt,
+          { y: expandedY },
+          {
+            y: metrics.qrSvgCenterY,
+            ease: "none",
+            immediateRender: false,
+            scrollTrigger: {
+              id: "receipt-qr-svg",
+              trigger: "#receiptory-4",
+              start: "top bottom",
+              end: "bottom bottom",
+              scrub: true,
+              invalidateOnRefresh: true,
+              // markers: import.meta.env.DEV,
+            },
+          },
+        );
+      }
+
+      // ── Sidelong: copy in columns beside the receipt ──────────
+      // Scenes 2–5 are two viewports tall (receipt-columns). Each copy
+      // line pins at its scene's top top, so it never moves while
+      // visible, fades in after that, and fades out on the approach to
+      // the next scene while the receipt moves. All fades are scrubbed.
+      function wireSidelong() {
+        // ── receiptory-2: roundup + whatsAfter, both held together ──
+        pinCopy(roundup, {
+          trigger: "#receiptory-2",
+          start: "top top",
+          endTrigger: "#receiptory-3",
+          end: "top top",
+        });
+
+        pinCopy(whatsAfter, {
+          trigger: "#receiptory-2",
+          start: "top top",
+          endTrigger: "#receiptory-3",
+          end: "top top",
+        });
+
+        wordFade(roundup, {
+          in: {
+            id: "receiptory-2-copy-in",
+            trigger: "#receiptory-2",
+            start: "top top",
+            end: "15% top",
+          },
+          // With the receipt expand (receipt-expand).
+          out: {
+            id: "receiptory-2-copy-out",
+            trigger: "#receiptory-3",
+            start: "top center",
+            end: "top top",
+          },
+        });
+
+        wordFade(whatsAfter, {
+          in: {
+            id: "receiptory-2-after-in",
+            trigger: "#receiptory-2",
+            start: "25% top",
+            end: "40% top",
+          },
+          out: {
+            id: "receiptory-2-after-out",
+            trigger: "#receiptory-3",
+            start: "top center",
+            end: "top top",
+          },
+        });
+
+        // ── receiptory-3: trackable copy ──────────────────────────
+        pinCopy(trackable, {
+          trigger: "#receiptory-3",
+          start: "top top",
+          endTrigger: "#receiptory-4",
+          end: "top top",
+        });
+
+        wordFade(trackable, {
+          in: {
+            id: "receiptory-3-copy-in",
+            trigger: "#receiptory-3",
+            start: "top top",
+            end: "15% top",
+          },
+          // With the QR rise (receipt-qr-svg).
+          out: {
+            id: "receiptory-3-copy-out",
+            trigger: "#receiptory-4",
+            start: "top center",
+            end: "top top",
+          },
+        });
+
+        // ── receiptory-4: not-lost copy ───────────────────────────
+        pinCopy(notLost, {
+          trigger: "#receiptory-4",
+          start: "top top",
+          endTrigger: "#receiptory-5",
+          end: "top top",
+        });
+
+        wordFade(notLost, {
+          in: {
+            id: "receiptory-4-copy-in",
+            trigger: "#receiptory-4",
+            start: "top top",
+            end: "15% top",
+          },
+          // With the receipt dissolve.
+          out: {
+            id: "receiptory-4-copy-out",
+            trigger: "#receiptory-5",
+            start: "top center",
+            end: "top top",
+          },
+        });
+
+        // ── receiptory-5: scan + seeArrive, both held together ────
+        // Pinned until the receipt pin ends, faded out just before.
+        pinCopy(scan, {
+          trigger: "#receiptory-5",
+          start: "top top",
+          end: "bottom center",
+        });
+
+        pinCopy(seeArrive, {
+          trigger: "#receiptory-5",
+          start: "top top",
+          end: "bottom center",
+        });
+
+        wordFade(scan, {
+          in: {
+            id: "receiptory-5-scan-in",
+            trigger: "#receiptory-5",
+            start: "top top",
+            end: "15% top",
+          },
+          out: {
+            id: "receiptory-5-scan-out",
+            trigger: "#receiptory-5",
+            start: "bottom 80%",
+            end: "bottom 55%",
+          },
+        });
+
+        wordFade(seeArrive, {
+          in: {
+            id: "receiptory-5-arrive-in",
+            trigger: "#receiptory-5",
+            start: "25% top",
+            end: "40% top",
+          },
+          out: {
+            id: "receiptory-5-arrive-out",
+            trigger: "#receiptory-5",
+            start: "bottom 80%",
+            end: "bottom 55%",
+          },
+        });
+
+        // ── Receipt: one pin from the peek to the QR's exit ───────
+        ScrollTrigger.create({
+          id: "receipt-pin",
+          trigger: "#receiptory-1",
+          start: "top top",
+          endTrigger: "#receiptory-5",
+          end: "bottom center",
+          pin,
+          pinSpacing: false,
+          invalidateOnRefresh: true,
+          // markers: import.meta.env.DEV,
+        });
+
+        // Peek → collapsed receipt centered, as the lead fades out.
+        gsap.fromTo(
+          receipt,
+          { y: metrics.peekY },
+          {
+            y: metrics.centerY,
+            ease: "none",
+            scrollTrigger: {
+              id: "receipt-center",
+              trigger: "#receiptory-1",
+              start: "top top",
+              end: "center top",
+              scrub: true,
+              invalidateOnRefresh: true,
+              // markers: import.meta.env.DEV,
+            },
+          },
+        );
+
+        // Open the QR footer and keep the whole receipt centered.
+        gsap
+          .timeline({
+            defaults: { ease: "none", immediateRender: false },
+            scrollTrigger: {
+              id: "receipt-expand",
+              trigger: "#receiptory-3",
+              start: "top center",
+              end: "top top",
+              scrub: true,
+              invalidateOnRefresh: true,
+              // markers: import.meta.env.DEV,
+            },
+          })
+          .fromTo(
+            qr,
+            { height: 0 },
+            { height: metrics.qrOpenHeight, duration: 1 },
+            0,
+          )
+          .fromTo(
+            receipt,
+            { y: metrics.centerY },
+            { y: metrics.openCenterY, duration: 1 },
+            0,
+          );
+
+        // Raise the QR svg to the viewport middle.
+        gsap.fromTo(
+          receipt,
+          { y: metrics.openCenterY },
+          {
+            y: metrics.qrSvgCenterY,
+            ease: "none",
+            immediateRender: false,
+            scrollTrigger: {
+              id: "receipt-qr-svg",
+              trigger: "#receiptory-4",
+              start: "top center",
+              end: "top top",
+              scrub: true,
+              invalidateOnRefresh: true,
+              // markers: import.meta.env.DEV,
+            },
+          },
+        );
+      }
+
+      // ── Dissolve receipt chrome, keep QR svg ──────────────────
+      // Stacked: once the QR starts rising. Sidelong: after "not lost"
+      // has been read beside the whole receipt.
       gsap
         .timeline({
           defaults: { duration: 0.5, ease: "power1.out" },
           scrollTrigger: {
             id: "receipt-dissolve",
-            trigger: "#receiptory-4",
+            trigger: sidelong ? "#receiptory-5" : "#receiptory-4",
             start: "top center",
             toggleActions: "play none none reverse",
             invalidateOnRefresh: true,
@@ -597,28 +823,26 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         .to(receipt, { "--receipt-fade": 0 }, 0);
 
       // ── Boot: peek in place, then fade in (avoids translateY jump)
-      gsap.set(receipt, { y: peekY, autoAlpha: 0 });
+      gsap.set(receipt, { y: metrics.peekY, autoAlpha: 0 });
       gsap.to(receipt, {
         autoAlpha: 1,
         duration: 0.3,
         ease: "power1.out",
       });
 
-      // Remeasure after fonts (tag line-height can shift). ctx.add records
-      // these sets so revert undoes them.
+      // Every refresh re-runs the function-based values, but the cached
+      // sizes can change with the viewport (the sidelong receipt scales
+      // with it) and after fonts load. "revert" fires once every pin is
+      // back in its slot and before any trigger measures again.
+      ScrollTrigger.addEventListener("revert", metrics.measure);
       document.fonts.ready.then(() => {
-        if (ctx.isReverted) return;
-        ctx.add(() => {
-          measureQrHeight();
-          measureQrOpenRest();
-          measureCollapsedReceiptGap();
-        });
-        ScrollTrigger.refresh();
+        if (!ctx.isReverted) ScrollTrigger.refresh();
       });
 
-      // Runs after the context reverts its tweens, e.g. when reduced
-      // motion turns on mid-page (#28).
+      // Runs after the context reverts its tweens, e.g. on a layout swap
+      // or when reduced motion turns on mid-page (#28).
       return () => {
+        ScrollTrigger.removeEventListener("revert", metrics.measure);
         // Plain DOM writes the context never recorded.
         section.style.removeProperty("--qr-svg-h");
         section.style.removeProperty("--receipt-collapsed-h");
