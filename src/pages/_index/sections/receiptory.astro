@@ -802,16 +802,38 @@ import Figureceipt from "@/pages/_index/components/figureceipt.astro";
         );
       }
 
+      /**
+       * Stacked: whether the centered receipt's bottom strip (tracking ID
+       * and torn edge) would cover the pinned not-lost copy. The copy is
+       * centered in #receiptory-4, which ends on the fold when it pins
+       * ("bottom bottom"); on short viewports there is no room for it
+       * below the strip (#27). Layout only, so valid at any refresh scrollY.
+       */
+      const stripCoversNotLost = () => {
+        const sectionH = notLostSection.offsetHeight;
+        const copyH = notLost.offsetHeight;
+        const textTop =
+          window.innerHeight -
+          sectionH +
+          (sectionH - copyH) / 2 +
+          parseFloat(getComputedStyle(notLost).paddingTop);
+        const stripBottom =
+          window.innerHeight / 2 + metrics.openBottomBelowQrSvgCenter();
+        return stripBottom > textTop;
+      };
+
       // ── Dissolve receipt chrome, keep QR svg ──────────────────
-      // Stacked: once the QR starts rising. Sidelong: after "not lost"
-      // has been read beside the whole receipt.
+      // Stacked: after "not lost" is in, or as it starts fading in and
+      // the QR starts rising when the strip would cover it. Sidelong:
+      // after "not lost" has been read beside the whole receipt.
       gsap
         .timeline({
           defaults: { duration: 0.5, ease: "power1.out" },
           scrollTrigger: {
             id: "receipt-dissolve",
             trigger: sidelong ? "#receiptory-5" : "#receiptory-4",
-            start: "top center",
+            start: () =>
+              !sidelong && stripCoversNotLost() ? "top bottom" : "top center",
             toggleActions: "play none none reverse",
             invalidateOnRefresh: true,
             // markers: import.meta.env.DEV,
