@@ -135,5 +135,8 @@ export function receiptMetrics({
     qrOpenHeight: () => qrOpenHeight,
     qrSvgHeight: () => qrSvgHeight,
     openBottomFromPinTop: () => openBottomFromPinTop,
+    /** Open receipt bottom (tracking ID, torn edge) below the svg center. */
+    openBottomBelowQrSvgCenter: () =>
+      openBottomFromPinTop - qrSvgCenterFromPinTop,
   };
 }
