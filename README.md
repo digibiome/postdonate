@@ -1,7 +1,7 @@
 # DonAid
 
 DonAid is an Astro application styled with Tailwind CSS and deployed to
-Cloudflare Workers.
+Vercel.
 
 ## Development
 
@@ -18,11 +18,17 @@ pnpm exec astro dev stop
 ```sh
 pnpm run check
 pnpm run build
-pnpm run deploy:dry-run
 ```
 
 ## Deployment
 
+The Vercel project is `donaid`. The CLI needs a Vercel login (`pnpm exec vercel login`)
+or a `VERCEL_TOKEN` in the environment.
+
 ```sh
-pnpm run deploy
+pnpm run deploy:preview # private preview URL, for review
+pnpm run deploy         # production
 ```
+
+Preview deployments are behind Vercel Authentication: only signed-in members of
+the Vercel team can open them. Production is public.
