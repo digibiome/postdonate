@@ -1,6 +1,6 @@
 # DonAid
 
-Single-page scrollytelling site for DonAid Verify. Astro 7 + Tailwind v4 + GSAP (ScrollTrigger, SplitText), deployed to Cloudflare Workers. Package manager is pnpm.
+Single-page scrollytelling site for DonAid Verify. Astro 7 + Tailwind v4 + GSAP (ScrollTrigger, SplitText), deployed to Vercel. Package manager is pnpm.
 
 ## Development
 
@@ -12,7 +12,7 @@ pnpm exec astro dev --background --host 0.0.0.0
 
 Manage the background server with `pnpm exec astro dev stop`, `status`, and `logs`.
 
-`--host` only exposes the app on the VM/LAN. Phones and other machines outside that network still need the preview tunnel below.
+`--host` only exposes the app on the VM/LAN. Phones and other machines outside that network need a Vercel preview deployment (below).
 
 Before finishing a change, run:
 
@@ -34,26 +34,20 @@ Before writing code for a new section, component, or a non-trivial animation cha
 
 ## UI preview (remote agents only)
 
-On the user’s local machine, do **not** start the preview tunnel — they already have localhost / LAN. Use the tunnel only when running as a **remote agent** (or when the user explicitly asks for a phone/public preview).
+On the user’s local machine, don't deploy previews — they already have localhost / LAN. Deploy one only when running as a **remote agent** (or when the user explicitly asks for a phone preview).
 
-After any visual / layout / motion / styling change in a remote session (or when the user asks to see the UI remotely), expose a **password-gated public preview** and share the URL + credentials in the reply.
+After any visual / layout / motion / styling change in a remote session:
 
-Run:
+1. Check it yourself first: with the dev server running, load the page in headless Playwright at phone, landscape-phone, and desktop sizes, scroll to the scenes you touched, and look at the screenshots.
+2. Deploy a private preview and paste the URL into the chat:
 
 ```
-./scripts/preview-tunnel.sh
+pnpm run deploy:preview
 ```
 
-That script:
+The URL is the `url` printed at the end. Previews are behind Vercel Authentication, so the user opens them signed in to Vercel; there are no extra credentials to share. A preview is a snapshot of the working tree: re-run after each change. Never run `pnpm run deploy` (production) unless the user asks.
 
-1. Starts `astro dev --background --host 0.0.0.0` if needed
-2. Puts a basic-auth reverse proxy in front of the dev server (`scripts/preview-auth-proxy.mjs`)
-3. Opens a Cloudflare quick tunnel (`*.trycloudflare.com`)
-4. Prints `URL`, `User`, and `Pass`
-
-Paste those three values into the chat so the user can open the preview on their phone. Re-run the script after the tunnel dies or credentials are lost. Stop with `tmux kill-session -t preview-tunnel`.
-
-Quick tunnels are temporary (no uptime guarantee). Fine for review; not a substitute for deploy.
+The Vercel CLI needs auth: a `VERCEL_TOKEN`, or in cloud sessions whose proxy injects Vercel credentials, any placeholder value (`VERCEL_TOKEN=dummy pnpm run deploy:preview`).
 
 ## Structure
 
