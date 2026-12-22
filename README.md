@@ -1,6 +1,6 @@
-# DonAid
+# PostDonate
 
-DonAid is an Astro application styled with Tailwind CSS and deployed to
+PostDonate is an Astro application styled with Tailwind CSS and deployed to
 Vercel.
 
 ## Development
