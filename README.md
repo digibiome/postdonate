@@ -22,6 +22,9 @@ pnpm run build
 
 ## Deployment
 
+The production domain is `postdonate.com` (set as `site` in `astro.config.mjs`).
+`postdonate.vercel.app` serves the same production deployment.
+
 The Vercel project is `donaid`. The CLI needs a Vercel login (`pnpm exec vercel login`)
 or a `VERCEL_TOKEN` in the environment.
 
