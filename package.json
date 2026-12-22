@@ -1,5 +1,5 @@
 {
-  "name": "donaid",
+  "name": "postdonate",
   "type": "module",
   "version": "0.0.1",
   "packageManager": "pnpm@11.7.0",
@@ -12,7 +12,7 @@
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "vercel:link": "vercel link --yes --project donaid",
+    "vercel:link": "vercel link --yes --project postdonate",
     "deploy:preview": "pnpm run vercel:link && vercel pull --yes --environment=preview && vercel build && vercel deploy --prebuilt",
     "deploy": "pnpm run vercel:link && vercel pull --yes --environment=production && vercel build --prod && vercel deploy --prebuilt --prod",
     "astro": "astro"

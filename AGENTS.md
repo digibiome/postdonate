@@ -1,6 +1,6 @@
-# DonAid
+# PostDonate
 
-Single-page scrollytelling site for DonAid Verify. Astro 7 + Tailwind v4 + GSAP (ScrollTrigger, SplitText), deployed to Vercel. Package manager is pnpm.
+Single-page scrollytelling site for PostDonate Verify. Astro 7 + Tailwind v4 + GSAP (ScrollTrigger, SplitText), deployed to Vercel. Package manager is pnpm.
 
 ## Development
 

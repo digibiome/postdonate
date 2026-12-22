@@ -1,6 +1,6 @@
-# DonAid
+# PostDonate
 
-DonAid is an Astro application styled with Tailwind CSS and deployed to
+PostDonate is an Astro application styled with Tailwind CSS and deployed to
 Vercel.
 
 ## Development
@@ -25,7 +25,7 @@ pnpm run build
 The production domain is `postdonate.com` (set as `site` in `astro.config.mjs`).
 `postdonate.vercel.app` serves the same production deployment.
 
-The Vercel project is `donaid`. The CLI needs a Vercel login (`pnpm exec vercel login`)
+The Vercel project is `postdonate`. The CLI needs a Vercel login (`pnpm exec vercel login`)
 or a `VERCEL_TOKEN` in the environment.
 
 ```sh
