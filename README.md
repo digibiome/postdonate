@@ -1,6 +1,6 @@
-# PostDonate
+# Postdonate
 
-PostDonate is an Astro application styled with Tailwind CSS and deployed to
+Postdonate is an Astro application styled with Tailwind CSS and deployed to
 Vercel.
 
 ## Development
