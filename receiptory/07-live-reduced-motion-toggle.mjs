@@ -11,7 +11,7 @@ const W = 1024, H = 768;
 const state = `(() => {
   const q = s => document.querySelector(s);
   const imagine = [...document.querySelectorAll('#receiptory-1 p')].find(p => p.textContent.includes('Imagine'));
-  return { scrollY: Math.round(scrollY), triggers: __ST.getAll().length, pinSpacers: document.querySelectorAll('.pin-spacer').length,
+  return { scrollY: Math.round(scrollY), place: (() => { const ss = [...document.querySelectorAll('#receiptory > div')]; let scene = 0, fraction = 0; ss.forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.top <= 0.5) { scene = i; fraction = Math.round((-r.top / r.height) * 100) / 100; } }); return { scene, fraction }; })(), triggers: __ST.getAll().length, pinSpacers: document.querySelectorAll('.pin-spacer').length,
     receiptStyle: q('#receipt').getAttribute('style'), qrStyle: q('#receipt-qr').getAttribute('style'), qrH: q('#receipt-qr').offsetHeight,
     sectionStyle: q('#receiptory').getAttribute('style'), imagineStyle: imagine.getAttribute('style'),
     donationBlue: q("dd[data-receipt-row='donation']").classList.contains('text-verify-blue'),
@@ -38,7 +38,9 @@ await page.shot(join(DIR, "after-toggle-reduced-motion.png"));
 console.log("fresh reduced-motion load:", JSON.stringify(fresh));
 console.log("before toggle (motion):  ", JSON.stringify(before));
 console.log("after toggle (reduced):  ", JSON.stringify(after));
-check("scroll position is kept when reduced motion turns on", Math.abs(after.scrollY - 1700) <= 50, `scrollY ${before.scrollY} → ${after.scrollY}`);
+// The layouts differ in height, so the reader's place is a scene and a
+// fraction through it, not a scrollY.
+check("reading place is kept when reduced motion turns on", after.place.scene === before.place.scene && Math.abs(after.place.fraction - before.place.fraction) <= 0.05, `scene ${before.place.scene} @${before.place.fraction} (scrollY ${before.scrollY}) → scene ${after.place.scene} @${after.place.fraction} (scrollY ${after.scrollY})`);
 check("#receipt has no leftover inline transform", !after.receiptStyle || !/translate/.test(after.receiptStyle), `style="${after.receiptStyle}" (fresh load: "${fresh.receiptStyle}")`);
 check("QR footer is open (not height 0)", after.qrH > 0, `style="${after.qrStyle}", offsetHeight ${after.qrH} (fresh load: ${fresh.qrH})`);
 check("#receiptory has no leftover JS custom properties", !after.sectionStyle, `style="${after.sectionStyle}" (fresh load: "${fresh.sectionStyle}")`);

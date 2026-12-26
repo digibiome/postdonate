@@ -11,7 +11,8 @@ const W = 1024, H = 768;
 const page = await open({ width: W, height: H });
 await page.load();
 
-const [, pin2End] = await page.st("receipt-pin-2");
+// Landscape (sidelong) has one receipt pin, receipt-pin; portrait hands off to receipt-pin-2.
+const [, pin2End] = (await page.st("receipt-pin-2")) ?? (await page.st("receipt-pin"));
 console.log(`viewport ${W}x${H}; receipt-pin-2 ends at scrollY ${pin2End}`);
 const svgOffset = (p) => Math.round((p.svg.t + p.svg.b) / 2 - p.vh / 2);
 

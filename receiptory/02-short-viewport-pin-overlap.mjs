@@ -11,8 +11,12 @@ import { join } from "node:path";
 const DIR = join(MEDIA_ROOT, "02-short-viewport-pin-overlap");
 
 async function measure(page) {
+  // Landscape (sidelong) has a single receipt pin, so the pin-2 range is
+  // receipt-pin's own range after the receipt has centred.
   const pin1 = await page.st("receipt-pin");
-  const pin2 = await page.st("receipt-pin-2");
+  const center = await page.st("receipt-center");
+  const single = !(await page.st("receipt-pin-2"));
+  const pin2 = single ? [center[1], pin1[1]] : await page.st("receipt-pin-2");
   const qrSvg = await page.st("receipt-qr-svg");
   const r2h = await page.eval("document.querySelector('#receiptory-2').offsetHeight");
   // While pin-2 is active #receipt-pin should not move at all.
@@ -23,12 +27,15 @@ async function measure(page) {
   })()`);
   const tops = trace.map((r) => r[1]);
   const hold = trace.filter(([y]) => y >= qrSvg[1]).map((r) => r[2]);
-  return { pin1, pin2, r2h, drift: Math.max(...tops) - Math.min(...tops), holdOffset: [Math.min(...hold), Math.max(...hold)] };
+  return { single, pin1, pin2, r2h, drift: Math.max(...tops) - Math.min(...tops), holdOffset: [Math.min(...hold), Math.max(...hold)] };
 }
 
 const sizes = [
   [844, 390, true, "iPhone 12–15 landscape"],
   [667, 375, true, "iPhone SE landscape"],
+  [750, 340, true, "iPhone 12–15 landscape, Safari toolbars"],
+  [400, 440, false, "short portrait window"],
+  [390, 844, true, "portrait control"],
   [1280, 450, false, "short desktop window"],
   [1280, 470, false, "desktop, just tall enough"],
   [1280, 720, false, "control"],
@@ -37,7 +44,7 @@ for (const [w, h, mobile, label] of sizes) {
   const page = await open({ width: w, height: h, mobile });
   await page.load();
   const m = await measure(page);
-  const overlap = m.pin1[1] > m.pin2[0];
+  const overlap = !m.single && m.pin1[1] > m.pin2[0];
   console.log(`${w}x${h} (${label}): #receiptory-2 height ${m.r2h}px; receipt-pin ${m.pin1.join("–")}, receipt-pin-2 ${m.pin2.join("–")}; pin drift during pin-2 ${m.drift}px; QR centre offset during hold ${m.holdOffset.join("..")}px`);
   check(`${w}x${h}: receipt pins don't overlap`, !overlap, `receipt-pin ends ${m.pin1[1]}, receipt-pin-2 starts ${m.pin2[0]}`);
   check(`${w}x${h}: #receipt-pin holds still during receipt-pin-2`, m.drift <= 2, `drift ${m.drift}px`);

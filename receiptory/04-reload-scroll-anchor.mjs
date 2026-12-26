@@ -20,7 +20,8 @@ async function reloadAt(page, y) {
 
 const page = await open({ width: W, height: H });
 await page.load();
-const [, pin2End] = await page.st("receipt-pin-2");
+// Landscape (sidelong) has one receipt pin, receipt-pin; portrait hands off to receipt-pin-2.
+const [, pin2End] = (await page.st("receipt-pin-2")) ?? (await page.st("receipt-pin"));
 console.log(`receipt-pin-2 ends at ${pin2End}`);
 for (const y of [1600, 2400, pin2End + 30, 3400, 3800]) {
   const r = await reloadAt(page, y);
