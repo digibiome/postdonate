@@ -35,3 +35,7 @@ pnpm run deploy         # production
 
 Preview deployments are behind Vercel Authentication: only signed-in members of
 the Vercel team can open them. Production is public.
+
+## Licence
+
+The code is available under the [MIT Licence](LICENSE).
